@@ -9,6 +9,7 @@
      lpf      slider: ideal/Butterworth/Gaussian filter profiles + filtered image
      histeq   calculator: histogram equalization table             nbhd     calculator: every spatial noise filter on a 3x3
      dft      calculator: N-point DFT                              conv     calculator: linear vs circular convolution
+     venn     Venn diagram (2-3 sets, shaded regions)             chain    Markov chain state diagram
      multi    { figs: [spec, spec] } stacked                       html     { html } anything else */
 (function () {
   "use strict";
@@ -391,8 +392,81 @@
     box.querySelectorAll("input").forEach(function (x) { x.addEventListener("input", draw); }); draw();
   }
 
+  /* ---------------- PRP figures ---------------- */
+  // venn: { sets: ["A","B"] (2 or 3), shade: ["A","B","AB","ABC","A-B","S"], disjoint: bool, labels: {region: text} }
+  //   shade keys: a set name = whole set; concatenated names = intersection; "A-B" = A minus B; "S" = the background
+  function venn(s) {
+    uid += 1; var id = "vn" + uid, n = s.sets.length, W = 300, H = 210;
+    var C = n === 1 ? [[150, 105]] : n === 2 ? (s.disjoint ? [[95, 105], [205, 105]] : [[120, 105], [180, 105]]) : [[125, 85], [175, 85], [150, 130]];
+    var r = n === 1 ? 70 : n === 2 ? (s.disjoint ? 55 : 62) : 55;
+    var g = '<svg class="fg-plot fg-venn" viewBox="0 0 ' + W + " " + H + '"><defs>';
+    C.forEach(function (c, i) { g += '<clipPath id="' + id + "c" + i + '"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '"/></clipPath>'; });
+    g += "</defs>";
+    var sh = s.shade || [], col = "rgba(127,168,255,.55)";
+    if (sh.indexOf("S") >= 0) {
+      g += '<mask id="' + id + 'm"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="white"/>' + C.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" fill="black"/>'; }).join("") + "</mask>";
+      g += '<rect x="6" y="6" width="' + (W - 12) + '" height="' + (H - 12) + '" rx="12" fill="' + col + '" mask="url(#' + id + 'm)"/>';
+    }
+    sh.forEach(function (k) {
+      if (k === "S") return;
+      var minus = k.split("-"), inter = minus[0].split(""), idx = inter.map(function (x) { return s.sets.indexOf(x); });
+      var shape = '<circle cx="' + C[idx[0]][0] + '" cy="' + C[idx[0]][1] + '" r="' + r + '" fill="' + col + '"';
+      var open = "", close = "";
+      for (var j = 1; j < idx.length; j += 1) { open += '<g clip-path="url(#' + id + "c" + idx[j] + ')">'; close += "</g>"; }
+      if (minus[1]) {
+        var mid = id + "x" + k.replace(/\W/g, "");
+        g += '<mask id="' + mid + '"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="white"/>' + minus[1].split("").map(function (x) { var c = C[s.sets.indexOf(x)]; return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" fill="black"/>'; }).join("") + "</mask>";
+        shape += ' mask="url(#' + mid + ')"';
+      }
+      g += open + shape + "/>" + close;
+    });
+    g += '<rect x="6" y="6" width="' + (W - 12) + '" height="' + (H - 12) + '" rx="12" fill="none" class="fg-ax"/><text x="' + (W - 20) + '" y="28" class="fg-axl" text-anchor="end">S</text>';
+    C.forEach(function (c, i) {
+      g += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" fill="none" stroke="' + COLORS[i] + '" stroke-width="2.2"/>';
+      var dx = n === 1 ? 0 : n === 2 ? (i === 0 ? -r * 0.55 : r * 0.55) : [-r * 0.5, r * 0.5, 0][i], dy = n <= 2 ? 0 : [-r * 0.35, -r * 0.35, r * 0.5][i];
+      if (s.disjoint) dx = 0;
+      g += '<text x="' + (c[0] + dx) + '" y="' + (c[1] + dy + 5) + '" class="fg-flab" fill="' + COLORS[i] + '" text-anchor="middle">' + s.sets[i] + "</text>";
+    });
+    return g + "</svg>";
+  }
+  // chain: Markov chain state diagram. { states: ["0","1","2"], edges: [[from, to, label]], layout: "line"|"circle", hi: [state indexes] }
+  function chain(s) {
+    uid += 1; var id = "mc" + uid, n = s.states.length, line = s.layout !== "circle";
+    var W = line ? Math.max(320, 120 * n + 40) : 360, H = line ? 190 : 330, R = 22, P = [];
+    for (var i = 0; i < n; i += 1) {
+      if (line) P.push([60 + i * (W - 120) / Math.max(1, n - 1), 105]);
+      else { var a = -Math.PI / 2 + 2 * Math.PI * i / n; P.push([W / 2 + 115 * Math.cos(a), H / 2 + 10 + 115 * Math.sin(a)]); }
+    }
+    var g = '<svg class="fg-plot fg-chain" viewBox="0 0 ' + W + " " + H + '"><defs><marker id="' + id + 'a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c9ceda"/></marker></defs>';
+    (s.edges || []).forEach(function (e) {
+      var a = P[e[0]], b = P[e[1]], lab = e[2], tx, ty, d;
+      if (e[0] === e[1]) {
+        var ox = 0, oy = -1;
+        if (!line) { ox = (a[0] - W / 2) / 115; oy = (a[1] - H / 2 - 10) / 115; }
+        var px = -oy, py = ox, k = 0.42;
+        var s1 = [a[0] + R * (ox * Math.cos(k) + px * Math.sin(k)), a[1] + R * (oy * Math.cos(k) + py * Math.sin(k))];
+        var s2 = [a[0] + R * (ox * Math.cos(k) - px * Math.sin(k)), a[1] + R * (oy * Math.cos(k) - py * Math.sin(k))];
+        d = "M" + s1[0] + " " + s1[1] + " C" + (a[0] + ox * 62 + px * 26) + " " + (a[1] + oy * 62 + py * 26) + " " + (a[0] + ox * 62 - px * 26) + " " + (a[1] + oy * 62 - py * 26) + " " + s2[0] + " " + s2[1];
+        tx = a[0] + ox * 66; ty = a[1] + oy * 66 + 4;
+      } else {
+        var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L, bend = e[3] == null ? (line && Math.abs(e[1] - e[0]) > 1 ? 0.5 : 0.22) : e[3];
+        var nxp = -uy, nyp = ux, mx = (a[0] + b[0]) / 2 + nxp * L * bend, my = (a[1] + b[1]) / 2 + nyp * L * bend;
+        var sa = [a[0] + ux * R * 0.8 + nxp * R * 0.6, a[1] + uy * R * 0.8 + nyp * R * 0.6], sb = [b[0] - ux * R * 0.8 + nxp * R * 0.6, b[1] - uy * R * 0.8 + nyp * R * 0.6];
+        d = "M" + sa[0] + " " + sa[1] + " Q" + mx + " " + my + " " + sb[0] + " " + sb[1];
+        tx = (a[0] + b[0]) / 2 + nxp * L * bend * 0.62; ty = (a[1] + b[1]) / 2 + nyp * L * bend * 0.62 + 4;
+      }
+      g += '<path d="' + d + '" fill="none" stroke="#8f98a9" stroke-width="1.8" marker-end="url(#' + id + 'a)"/>';
+      if (lab != null && lab !== "") g += '<text x="' + tx + '" y="' + ty + '" class="fg-note fg-chainlab" text-anchor="middle">' + lab + "</text>";
+    });
+    P.forEach(function (p, i) {
+      var hi = s.hi && s.hi.indexOf(i) >= 0;
+      g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + R + '" fill="' + (hi ? "rgba(255,167,107,.25)" : "#1d222c") + '" stroke="' + (hi ? COLORS[1] : COLORS[0]) + '" stroke-width="2.2"/><text x="' + p[0] + '" y="' + (p[1] + 5) + '" class="fg-flab" fill="#eceef3" text-anchor="middle">' + s.states[i] + "</text>";
+    });
+    return g + "</svg>";
+  }
+
   /* ---------------- public ---------------- */
-  var TYPES = { grid: grid, grids: grids, bin: bin, swatch: swatch, plot: plot, bars: bars, flow: flow, tiles: tiles, vs: vs, img: img, gamma: gammaFig, alias: aliasFig, lpf: lpfFig, histeq: histeqFig, nbhd: nbhdFig, dft: dftFig, conv: convFig,
+  var TYPES = { grid: grid, grids: grids, bin: bin, swatch: swatch, plot: plot, bars: bars, flow: flow, tiles: tiles, vs: vs, img: img, gamma: gammaFig, alias: aliasFig, lpf: lpfFig, histeq: histeqFig, nbhd: nbhdFig, dft: dftFig, conv: convFig, venn: venn, chain: chain,
     html: function (s) { return s.html; }, multi: function (s) { return s.figs.map(render).join(""); } };
   function render(s) {
     if (!s) return "";

@@ -18,8 +18,10 @@
     { id: "t3", name: "Tier 3", title: "Into the weeds", blurb: "Details and edge cases. Worth points, but only after Tiers 1 and 2." }
   ];
   var courses = [
-    { id: "dip", short: "DIP", title: "Digital Image Processing", blurb: "Gonzalez & Woods. Final: 55 minutes, true/false theory + 2–3 homework-style problems, one sheet of notes.", lectures: [] },
-    { id: "prp", short: "PRP", title: "Probability and Random Processes", blurb: "Coming next. Lectures 1–15.", lectures: [], soon: true }
+    { id: "dip", short: "DIP", title: "Digital Image Processing", blurb: "Gonzalez & Woods. Final: 55 minutes, true/false theory + 2–3 homework-style problems, one sheet of notes.", lectures: [],
+      hint: "Good things to copy onto your notes sheet are marked 📝." },
+    { id: "prp", short: "PRP", title: "Probability and Random Processes", blurb: "15 lectures. Final: no notes, no calculator. State definitions and theorems mathematically, understand why the proofs work, true/false.", lectures: [],
+      hint: "Lines marked ✍️ are exact statements to memorize: the exam asks you to write them out." }
   ];
   function course(id) { return courses.filter(function (c) { return c.id === id; })[0]; }
   window.Course = {
@@ -35,7 +37,12 @@
       trap: function (x) { return '<div class="trap"><b>True/false trap</b>' + x + "</div>"; },
       note: function (x) { return '<div class="note"><b>📝 Put this on your notes sheet</b>' + x + "</div>"; },
       aside: function (x) { return '<div class="note"><b>Good to know</b>' + x + "</div>"; },
-      F: function (tex) { return '<div class="formula">\\[' + tex + "\\]</div>"; }
+      F: function (tex) { return '<div class="formula">\\[' + tex + "\\]</div>"; },
+      // PRP: exact statements to memorize, and why a proof works
+      def: function (name, x) { return '<div class="def"><b>✍️ Definition · ' + name + "</b>" + x + "</div>"; },
+      thm: function (name, x) { return '<div class="thm"><b>✍️ Theorem · ' + name + "</b>" + x + "</div>"; },
+      why: function (x) { return '<div class="proof"><b>Why it works (understand, don\'t memorize)</b>' + x + "</div>"; },
+      fix: function (x) { return '<div class="trap"><b>Slide correction</b>' + x + "</div>"; }
     }
   };
 })();

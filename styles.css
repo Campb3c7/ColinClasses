@@ -135,6 +135,10 @@ kbd { font: 600 .72em/1 ui-monospace, "SF Mono", Menlo, monospace; border: 1px s
 .prose tr:first-child th, .prose tr:first-child td { border-top: 0; }
 .prose th + th, .prose td + td, .prose th + td, .prose td + th { border-left: 1px solid var(--line); }
 .prose th { background: var(--surface-2); color: var(--ink); font-weight: 650; }
+.def, .thm, .proof { border-radius: 12px; padding: 11px 15px; margin: .9em 0; border: 1px solid; color: var(--ink); }
+.def { background: var(--green-soft); border-color: var(--green-line); } .thm { background: var(--violet-soft); border-color: rgba(185,160,255,.45); } .proof { background: var(--surface-2); border-color: var(--line-2); border-style: dashed; }
+.def > b:first-child, .thm > b:first-child, .proof > b:first-child { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 2px; }
+.def > b:first-child { color: var(--green); } .thm > b:first-child { color: var(--violet); } .proof > b:first-child { color: var(--muted); }
 .key, .trap, .note { border-radius: 12px; padding: 11px 15px; margin: .9em 0; border: 1px solid; color: var(--ink); }
 .key { background: var(--blue-soft); border-color: var(--blue-line); }
 .trap { background: var(--red-soft); border-color: var(--red-line); }
@@ -150,6 +154,7 @@ kbd { font: 600 .72em/1 ui-monospace, "SF Mono", Menlo, monospace; border: 1px s
 .worked { border: 1px solid var(--green-line); border-radius: 14px; padding: 13px 16px; margin: 18px 0 0; background: rgba(76,214,160,.05); }
 .worked-h { font-weight: 750; color: var(--green); font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 6px; }
 .wstep { display: flex; gap: 12px; padding: 9px 0; border-top: 1px dashed rgba(76,214,160,.25); color: var(--ink-2); }
+.wstep[hidden] { display: none; }
 .wstep:first-of-type { border-top: 0; }
 .wstep > div { flex: 1; min-width: 0; overflow-x: auto; }
 .wn { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #0f1218; font-size: .78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 3px; }

@@ -124,7 +124,7 @@
     p.read[ch.key] = 1; save(s.course.id, p);
     el.innerHTML = crumbs(s.course, ch.lec, ch.tier, ch) + '<div class="lesson"><h2>Remember</h2>' +
       (ch.remember.length ? '<ul class="remember">' + ch.remember.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>" : "") +
-      '<p class="hint">Good things to copy onto your notes sheet are marked 📝.</p>' +
+      (s.course.hint ? '<p class="hint">' + s.course.hint + "</p>" : "") +
       '<div class="nav-row"><button class="btn ghost" id="rm-back">← Read it again</button><button class="btn primary" id="rm-q">' + (ch.check.length ? "Questions (" + ch.check.length + ") →" : "Finish chunk →") + "</button></div></div>";
     window.renderMath(el);
     document.getElementById("rm-back").onclick = function () { s.page = 0; showPage(); top(); };
