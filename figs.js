@@ -15,7 +15,7 @@
   var uid = 0;
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(v, d) { if (typeof v !== "number") return v; if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)); return v.toFixed(d == null ? 2 : d).replace(/0+$/, "").replace(/\.$/, ""); }
-  var COLORS = ["#2a6fdb", "#e0663a", "#1c9a6c", "#9b51c9", "#c9a227", "#d6457a"];
+  var COLORS = ["#7fa8ff", "#ffa76b", "#4cd6a0", "#c3a6ff", "#f3cb5c", "#ff7fa8"];
 
   /* ---------------- static figures ---------------- */
   // grid: { rows: [[..]], hi: { "r,c": "a"|"b"|"c"|"dim" }, rowLabels, colLabels, caption, small }
@@ -232,7 +232,7 @@
     var id = box.dataset.id, inp = document.getElementById(id + "-g");
     function draw() {
       var g = Math.pow(10, parseFloat(inp.value)); document.getElementById(id + "-g-v").textContent = fmt(g, 2) + (g < 1 ? "  (brightens dark parts)" : g > 1 ? "  (darkens, spreads bright parts)" : "  (no change)");
-      document.getElementById(id + "-plot").innerHTML = plot({ x: [0, 1], y: [0, 1], xl: "input r", yl: "output s", xticks: [[0, "0"], [1, "L−1"]], yticks: [[0, "0"], [1, "L−1"]], fns: [{ f: function (r) { return r; }, color: "#bbb", dash: true }, { f: function (r) { return Math.pow(r, g); }, label: "γ = " + fmt(g, 2) }] });
+      document.getElementById(id + "-plot").innerHTML = plot({ x: [0, 1], y: [0, 1], xl: "input r", yl: "output s", xticks: [[0, "0"], [1, "L−1"]], yticks: [[0, "0"], [1, "L−1"]], fns: [{ f: function (r) { return r; }, color: "#6a7385", dash: true }, { f: function (r) { return Math.pow(r, g); }, label: "γ = " + fmt(g, 2) }] });
       paint(document.getElementById(id + "-c"), runOps("shapes", ["gamma:" + g]));
     }
     inp.addEventListener("input", draw); draw();
@@ -246,8 +246,8 @@
     function tri(m) { return Math.max(0, 1 - Math.abs(m)); }
     function draw() {
       var fs = parseFloat(inp.value); document.getElementById(id + "-f-v").textContent = fmt(fs, 2) + " × μmax";
-      var fns = []; for (var k = -3; k <= 3; k += 1) (function (k2) { fns.push({ f: function (m) { return tri(m - k2 * fs); }, color: k2 === 0 ? "#2a6fdb" : "#9bb8ea", area: true, width: k2 === 0 ? 2.6 : 1.6 }); })(k);
-      fns.push({ f: function (m) { var s = 0; for (var k = -4; k <= 4; k += 1) s += tri(m - k * fs); return s; }, color: "#e0663a", dash: true, width: 1.6 });
+      var fns = []; for (var k = -3; k <= 3; k += 1) (function (k2) { fns.push({ f: function (m) { return tri(m - k2 * fs); }, color: k2 === 0 ? "#7fa8ff" : "#6d84b8", area: true, width: k2 === 0 ? 2.6 : 1.6 }); })(k);
+      fns.push({ f: function (m) { var s = 0; for (var k = -4; k <= 4; k += 1) s += tri(m - k * fs); return s; }, color: "#ffa76b", dash: true, width: 1.6 });
       document.getElementById(id + "-plot").innerHTML = plot({ x: [-5, 5], y: [0, 1.6], xl: "frequency μ", yticks: [0], xticks: [[-1, "−μmax"], [1, "μmax"], [fs, "1/ΔT"]], fns: fns });
       var st = document.getElementById(id + "-s");
       st.className = "fg-status " + (fs > 2.02 ? "ok" : fs >= 1.98 ? "mid" : "bad");
