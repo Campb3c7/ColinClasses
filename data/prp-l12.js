@@ -68,7 +68,7 @@
                   h.fix(R`The slide writes the one-sided integral over \([0, T]\) with the weight \(1 - u/(2T)\). Folding the integral over \([-2T, 2T]\) gives \([0, 2T]\). (The limit condition is the same either way, by Slutsky.)`) +
                   h.thm("(2) Slutsky's theorem", R`A WSS process \(X(t)\) is mean ergodic iff \[\lim_{T\to\infty}\frac1T\int_0^TC_X(\tau)\,d\tau = 0.\]`) +
                   h.thm("(3) Sufficient conditions", R`(a) \(\int_0^\infty|C_X(\tau)|\,d\tau &lt; \infty\) ⇒ \(X(t)\) is mean ergodic. (b) If \(R_X(\tau) \to m^2\), i.e. \(\lim_{\tau\to\infty}C_X(\tau) = 0\) ⇒ \(X(t)\) is mean ergodic.`) +
-                  h.note(R`The slide writes (a) without the absolute value; the integral of \(|C_X|\) is what guarantees it.`) }
+                  h.fix(R`The slide writes (a) without the absolute value; the integral of \(|C_X|\) is what guarantees it.`) }
             ],
             remember: [R`Slutsky: WSS \(X\) mean ergodic ⇔ \(\lim_{T\to\infty}\frac1T\int_0^TC_X(\tau)d\tau = 0\). ✍️`, R`Sufficient: \(\int_0^\infty|C_X| &lt; \infty\), or \(C_X(\tau) \to 0\) (\(R_X \to m^2\)). ✍️`, R`Decorrelating over time ⇒ mean ergodic.`],
             check: [

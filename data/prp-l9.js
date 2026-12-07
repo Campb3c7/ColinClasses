@@ -149,7 +149,7 @@
             pages: [
               { title: "Recipe", fig: { type: "flow", steps: ["mean of the sum \\(n\\mu\\)", "st. dev. \\(\\sigma\\sqrt n\\)", "standardize the threshold", "\\(\\Phi\\) or \\(Q\\)"] },
                 html: R`<p>\(P(S_n \le s) \approx \Phi\!\left(\dfrac{s - n\mu}{\sigma\sqrt n}\right)\), \(P(S_n &gt; s) \approx Q\!\left(\dfrac{s - n\mu}{\sigma\sqrt n}\right)\). For the sample mean: \(P(|M_n - \mu| &lt; \varepsilon) \approx 1 - 2Q(\varepsilon\sqrt n/\sigma)\).</p>` +
-                  h.note(R`No calculator on the exam: remember \(Q(1) \approx 0.16\), \(Q(2) \approx 0.023\), \(Q(3) \approx 0.0013\) (the 68–95–99.7 rule).`),
+                  h.key(R`No calculator on the exam: remember \(Q(1) \approx 0.16\), \(Q(2) \approx 0.023\), \(Q(3) \approx 0.0013\) (the 68–95–99.7 rule).`),
                 steps: [R`<b>Problem.</b> A fair coin is tossed 100 times. \(P(\text{at least 60 heads}) \approx\)?`, R`\(S\) = number of heads: \(np = 50\), \(npq = 25\), \(\sigma_s = 5\).`, R`Standardize: \((60 - 50)/5 = 2\).`, R`\(P(S \ge 60) \approx Q(2) \approx 0.023\).`] },
               { title: "CLT vs Chebyshev", fig: { type: "vs", items: [["Chebyshev", R`\(P(|M_n - \mu| \ge \varepsilon) \le \dfrac{\sigma^2}{n\varepsilon^2}\)<br>any distribution, loose`], ["CLT", R`\(P(|M_n - \mu| \ge \varepsilon) \approx 2Q\!\left(\dfrac{\varepsilon\sqrt n}{\sigma}\right)\)<br>large n, much tighter`]] },
                 html: R`<p>Same question as before (\(\sigma = 1\), \(\varepsilon = 0.1\), 95%): CLT needs \(2Q(0.1\sqrt n) = 0.05\), i.e. \(0.1\sqrt n \approx 1.96\), \(n \approx 385\); Chebyshev said 2000.</p>`,
