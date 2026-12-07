@@ -97,6 +97,22 @@
     }).join('<div class="fg-arrow">' + (s.arrow || "→") + "</div>") + "</div>";
   }
   function tiles(s) { return '<div class="fg-tiles">' + s.items.map(function (t) { return '<div class="fg-tile">' + (t[0] ? '<div class="fg-tile-big">' + t[0] + "</div>" : "") + "<strong>" + t[1] + "</strong>" + (t[2] ? "<small>" + t[2] + "</small>" : "") + "</div>"; }).join("") + "</div>"; }
+  // bin: binary pixel pictures for morphology. { items: [{ rows: ["..##.", ...], label, origin: [r, c] }], op, cell }
+  //   chars: "." background, "#" foreground, "+" added by the operation, "x" removed by it, "*" highlighted foreground,
+  //          "0" must-be-background (hit-or-miss), "?" don't care
+  function binOne(g, cell) {
+    var cs = g.cell || cell || 22, o = g.origin;
+    var h = '<div class="fg-bin" style="grid-template-columns:repeat(' + g.rows[0].length + "," + cs + 'px)">';
+    g.rows.forEach(function (row, r) { row.split("").forEach(function (ch, c) {
+      var k = { ".": "b0", "#": "b1", "+": "badd", x: "bdel", "*": "bhi", "0": "bneg", "?": "bdc" }[ch] || "b0";
+      h += '<i class="' + k + (o && o[0] === r && o[1] === c ? " borg" : "") + '" style="height:' + cs + 'px"></i>';
+    }); });
+    return h + "</div>";
+  }
+  function bin(s) { return '<div class="fg-grids">' + s.items.map(function (g) { return '<div class="fg-gridbox">' + binOne(g, s.cell) + (g.label ? '<div class="fg-lbl">' + g.label + "</div>" : "") + "</div>"; }).join(s.op ? '<div class="fg-op">' + s.op + "</div>" : "") + "</div>"; }
+  // swatch: color chips. { items: [[css color, title, sub], ...] }
+  function swatch(s) { return '<div class="fg-swatches">' + s.items.map(function (t) { return '<div class="fg-sw"><i style="background:' + t[0] + '"></i><b>' + t[1] + "</b>" + (t[2] ? "<small>" + t[2] + "</small>" : "") + "</div>"; }).join("") + "</div>"; }
+
   function vs(s) { return '<div class="fg-vs">' + s.items.map(function (t, i) { return '<div class="fg-vsbox c' + i + '"><h4>' + t[0] + "</h4>" + t[1] + "</div>"; }).join("") + "</div>"; }
 
   /* ---------------- synthetic image + operations ---------------- */
@@ -170,6 +186,22 @@
       case "geo": return neigh(a, v || 3, function (w2) { var s = 0; for (var k = 0; k < w2.length; k += 1) s += Math.log(Math.max(w2[k], 1e-3)); return Math.exp(s / w2.length); });
       case "chm": return neigh(a, 3, function (w2) { var s1 = 0, s0 = 0; for (var k = 0; k < w2.length; k += 1) { var g = Math.max(w2[k], 1e-3); s1 += Math.pow(g, v + 1); s0 += Math.pow(g, v); } return s1 / s0; });
       case "gauss": { var r = Math.ceil(2.5 * v), K = [], s = 0, t, q; for (t = -r; t <= r; t += 1) { K.push([]); for (q = -r; q <= r; q += 1) { var e = Math.exp(-(q * q + t * t) / (2 * v * v)); K[t + r].push(e); s += e; } } K = K.map(function (row) { return row.map(function (e2) { return e2 / s; }); }); return kern(a, K); }
+      case "open": return neigh(neigh(a, v || 3, function (w2) { return Math.min.apply(null, w2); }), v || 3, function (w2) { return Math.max.apply(null, w2); });
+      case "close": return neigh(neigh(a, v || 3, function (w2) { return Math.max.apply(null, w2); }), v || 3, function (w2) { return Math.min.apply(null, w2); });
+      case "boundary": { var er = neigh(a, v || 3, function (w2) { return Math.min.apply(null, w2); }); out = new Float32Array(a.length); for (i = 0; i < a.length; i += 1) out[i] = Math.max(0, a[i] - er[i]); return out; }
+      case "grad": { var g1 = kern(a, [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]), g2 = kern(a, [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]); out = new Float32Array(a.length); for (i = 0; i < a.length; i += 1) out[i] = Math.hypot(g1[i], g2[i]); return v ? (function () { var mx = 0; for (i = 0; i < out.length; i += 1) mx = Math.max(mx, out[i]); for (i = 0; i < out.length; i += 1) out[i] = out[i] >= v * mx ? 1 : 0; return out; })() : stretch(out); }
+      case "sobelx": return stretch(kern(a, [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]).map(Math.abs));
+      case "sobely": return stretch(kern(a, [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]).map(Math.abs));
+      case "logzc": { var sm = op(a, "gauss:" + (v || 2)), L = kern(sm, [[1, 1, 1], [1, -8, 1], [1, 1, 1]]), mxl = 0, th = parseFloat(p[2]) || 0; for (i = 0; i < L.length; i += 1) mxl = Math.max(mxl, Math.abs(L[i])); out = new Float32Array(a.length);
+        for (var yy = 1; yy < N - 1; yy += 1) for (var xx = 1; xx < N - 1; xx += 1) { var c0 = yy * N + xx, pairs = [[-1, 1], [-N, N], [-N - 1, N + 1], [-N + 1, N - 1]]; for (var q2 = 0; q2 < 4; q2 += 1) { var l1 = L[c0 + pairs[q2][0]], l2 = L[c0 + pairs[q2][1]]; if (l1 * l2 < 0 && Math.abs(l1 - l2) > th * mxl) { out[c0] = 1; break; } } } return out; }
+      case "otsu": { var hs = new Float64Array(256), tot = a.length, mg = 0, best = 0, kb = 0, P1 = 0, m = 0; for (i = 0; i < tot; i += 1) hs[Math.round(a[i] * 255)] += 1; for (i = 0; i < 256; i += 1) { hs[i] /= tot; mg += i * hs[i]; }
+        for (i = 0; i < 255; i += 1) { P1 += hs[i]; m += i * hs[i]; if (P1 > 0 && P1 < 1) { var sb = Math.pow(mg * P1 - m, 2) / (P1 * (1 - P1)); if (sb > best) { best = sb; kb = i; } } } out = new Float32Array(tot); for (i = 0; i < tot; i += 1) out[i] = Math.round(a[i] * 255) > kb ? 1 : 0; return out; }
+      case "dctkeep": { var B = 8, K2 = v, C = [], u2, x2; for (u2 = 0; u2 < B; u2 += 1) { C.push([]); for (x2 = 0; x2 < B; x2 += 1) C[u2].push((u2 === 0 ? Math.sqrt(1 / B) : Math.sqrt(2 / B)) * Math.cos((2 * x2 + 1) * u2 * Math.PI / (2 * B))); }
+        out = new Float32Array(a.length);
+        for (var by = 0; by < N; by += B) for (var bx = 0; bx < N; bx += B) { var T = [], uu, vv, s1, t1, k1;
+          for (uu = 0; uu < B; uu += 1) { T.push([]); for (vv = 0; vv < B; vv += 1) { var sum = 0; if (uu < K2 && vv < K2) for (s1 = 0; s1 < B; s1 += 1) for (t1 = 0; t1 < B; t1 += 1) sum += C[uu][s1] * C[vv][t1] * a[(by + s1) * N + bx + t1]; T[uu].push(sum); } }
+          for (s1 = 0; s1 < B; s1 += 1) for (t1 = 0; t1 < B; t1 += 1) { var r2 = 0; for (uu = 0; uu < K2; uu += 1) for (k1 = 0; k1 < K2; k1 += 1) r2 += C[uu][s1] * C[k1][t1] * T[uu][k1]; out[(by + s1) * N + bx + t1] = r2; } }
+        return clamp(out); }
       case "lapimg": return stretch(kern(a, [[0, 1, 0], [1, -4, 1], [0, 1, 0]]));
       case "sharpen": return clamp(kern(a, [[0, -1, 0], [-1, 5, -1], [0, -1, 0]]));
       case "sobel": { var gx = kern(a, [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]), gy = kern(a, [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]); out = new Float32Array(a.length); for (i = 0; i < a.length; i += 1) out[i] = Math.abs(gx[i]) + Math.abs(gy[i]); return clamp(out); }
@@ -360,7 +392,7 @@
   }
 
   /* ---------------- public ---------------- */
-  var TYPES = { grid: grid, grids: grids, plot: plot, bars: bars, flow: flow, tiles: tiles, vs: vs, img: img, gamma: gammaFig, alias: aliasFig, lpf: lpfFig, histeq: histeqFig, nbhd: nbhdFig, dft: dftFig, conv: convFig,
+  var TYPES = { grid: grid, grids: grids, bin: bin, swatch: swatch, plot: plot, bars: bars, flow: flow, tiles: tiles, vs: vs, img: img, gamma: gammaFig, alias: aliasFig, lpf: lpfFig, histeq: histeqFig, nbhd: nbhdFig, dft: dftFig, conv: convFig,
     html: function (s) { return s.html; }, multi: function (s) { return s.figs.map(render).join(""); } };
   function render(s) {
     if (!s) return "";

@@ -10,10 +10,15 @@ Deployed from `main` by `.github/workflows/pages.yml` to https://campb3c7.github
   → Remember list → its questions (misses come back once). Progress `colin:<course>:learn`.
 - `anki.js` light SM-2 spaced repetition (Again/Hard/Good/Easy, plus Cram). A tier's cards unlock when every chunk of
   that tier is done in Learn. Progress `colin:<course>:anki`.
-- `figs.js` figure kit (list of types at the top): grid, plot, bars, flow, tiles, vs, img (synthetic image + ops like
-  `median:3`, `ghpf:10`, `wiener:0.01`), interactive gamma/alias/lpf, calculators histeq/nbhd/dft/conv.
+- `figs.js` figure kit (list of types at the top): grid, plot, bars, flow, tiles, vs, `bin` (binary pixel pictures for
+  morphology: `#` fg, `.` bg, `+` added, `x` removed, `*` highlight, `0` must-be-0, `?` don't care, `origin`), `swatch`
+  (color chips), img (synthetic image + ops like `median:3`, `ghpf:10`, `wiener:0.01`, `open:3`, `grad`, `logzc:2:0.1`,
+  `otsu`, `dctkeep:4`), interactive gamma/alias/lpf, calculators histeq/nbhd/dft/conv.
+- Look (Anna, 2026-12-07: the old white page was hard to read): dark "night" theme in `styles.css` CSS variables, Inter
+  font self-hosted in `vendor/fonts/` (OFL). Don't copy pasem2's look. Plot colors are `COLORS` in figs.js.
 - `data/courses.js` registry + helpers (`Course.Q`, `Course.TF`, `Course.h.key/trap/note/aside/F`).
-- `data/dip-l<n>.js` one file per DIP lecture (content + Anki cards). Write content with `String.raw`; math in
+- `data/dip-l<n>.js` one file per DIP lecture, L1–L9 all built (content + Anki cards). Worked examples compute their
+  numbers in the file (morphology, Otsu, Sobel, HSI, Huffman) so figures and answers always agree. Write content with `String.raw`; math in
   `\( \)` / `\[ \]` (KaTeX, vendored in `vendor/katex`).
 - Source slides are in the project files (not the repo): DIP = `lecture*.pdf`, PRP = `Lecture*_*.pptx`.
 

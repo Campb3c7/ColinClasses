@@ -230,6 +230,20 @@ kbd { font: 600 .72em/1 ui-monospace, "SF Mono", Menlo, monospace; border: 1px s
 .fg-grid th { background: var(--surface-2); font-size: .78rem; font-weight: 700; color: var(--muted); }
 .fg-grid.small td, .fg-grid.small th { font-size: .82rem; height: 26px; }
 .fg-grid td.hi-a { background: rgba(243,203,92,.28); color: #fff; font-weight: 700; } .fg-grid td.hi-b { background: rgba(127,168,255,.25); } .fg-grid td.hi-c { background: rgba(76,214,160,.22); } .fg-grid td.hi-d { background: rgba(255,125,120,.24); } .fg-grid td.hi-dim { color: var(--faint); }
+.fg-bin { display: grid; gap: 2px; padding: 4px; background: var(--line); border-radius: 8px; width: max-content; margin: 0 auto; }
+.fg-bin i { display: block; border-radius: 3px; background: #1a1f28; }
+.fg-bin i.b1 { background: #dfe4ee; }
+.fg-bin i.bhi { background: var(--gold); }
+.fg-bin i.badd { background: var(--green); }
+.fg-bin i.bdel { background: transparent; box-shadow: inset 0 0 0 2px var(--red); background-image: repeating-linear-gradient(45deg, rgba(255,125,120,.35) 0 3px, transparent 3px 7px); }
+.fg-bin i.bneg { background: #1a1f28; box-shadow: inset 0 0 0 2px var(--blue); }
+.fg-bin i.bdc { background: repeating-linear-gradient(45deg, #2b3240 0 3px, #1a1f28 3px 7px); }
+.fg-bin i.borg { position: relative; }
+.fg-bin i.borg::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: #e0663a; box-shadow: 0 0 0 2px #0f1218; }
+.fg-swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.fg-sw { text-align: center; font-size: .82rem; color: var(--ink-2); width: 92px; }
+.fg-sw i { display: block; height: 56px; border-radius: 10px; border: 1px solid var(--line-2); margin-bottom: 4px; }
+.fg-sw b { display: block; font-size: .82rem; } .fg-sw small { display: block; color: var(--muted); font-size: .74rem; line-height: 1.3; }
 .fg-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
 .fg-step { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 11px; padding: 8px 13px; font-size: .9rem; text-align: center; color: var(--ink-2); }
 .fg-step.hi { background: var(--blue-soft); border-color: var(--blue); color: var(--ink); font-weight: 600; }
