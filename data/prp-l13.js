@@ -1,0 +1,266 @@
+/* PRP Lecture 13: Markov chains I (Lecture13_MarkovChainsI.pptx).
+   T1: Markov property and Markov chains; discrete-time chains (initial PMF, TPM, probability of a path);
+       n-step transitions, Chapman–Kolmogorov, state PMF p(n) = p(0)Pⁿ; stationary PMF π = πP.
+   T2: classification (accessible, communicate, classes, irreducible); recurrence and transience (Σ p_ii(n));
+       periodicity; limiting probabilities (π_i = 1/E(T_i), positive/null recurrent, ergodic, the two theorems,
+       multiple classes).
+   T3: a process that is not Markov (Y_n = (X_n + X_{n−1})/2); Google PageRank.
+   No slide errors found (the PageRank damping symbol α was lost in the slide export).
+   Chunk ids and question order are progress keys: only append. */
+(function () {
+  "use strict";
+  var Q = Course.Q, TF = Course.TF, R = String.raw, h = Course.h;
+
+  var PATHS = (function () {
+    var N = [["i", 50, 100], ["k₁", 170, 30], ["k₂", 170, 100], ["kᵣ", 170, 175], ["j", 290, 100]], g = '<svg class="fg-plot" viewBox="0 0 340 210"><defs><marker id="pth" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c9ceda"/></marker></defs>';
+    [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4]].forEach(function (e) { var a = N[e[0]], b = N[e[1]], dx = b[1] - a[1], dy = b[2] - a[2], L = Math.sqrt(dx * dx + dy * dy); g += '<line x1="' + (a[1] + dx / L * 22) + '" y1="' + (a[2] + dy / L * 22) + '" x2="' + (b[1] - dx / L * 24) + '" y2="' + (b[2] - dy / L * 24) + '" stroke="#8f98a9" stroke-width="1.8" marker-end="url(#pth)"/>'; });
+    N.forEach(function (n) { g += '<circle cx="' + n[1] + '" cy="' + n[2] + '" r="20" fill="#1d222c" stroke="#7fa8ff" stroke-width="2.2"/><text x="' + n[1] + '" y="' + (n[2] + 5) + '" class="fg-flab" fill="#eceef3" text-anchor="middle">' + n[0] + "</text>"; });
+    return g + '<text x="170" y="142" class="fg-note" text-anchor="middle">⋮</text><text x="50" y="140" class="fg-note" text-anchor="middle">step 0</text><text x="170" y="207" class="fg-note" text-anchor="middle">step 1</text><text x="290" y="140" class="fg-note" text-anchor="middle">step 2</text></svg>';
+  })();
+  var TWO = { type: "chain", states: ["0", "1"], edges: [[0, 0, "0.9"], [0, 1, "0.1"], [1, 0, "0.5"], [1, 1, "0.5"]] };
+
+  Course.lecture("prp", {
+    id: "l13", n: 13, title: "Markov chains I",
+    blurb: "The Markov property, discrete-time Markov chains, transition probability matrices, n-step transitions and Chapman–Kolmogorov, state and stationary PMFs, classification of states, recurrence, periodicity, limiting probabilities and ergodic chains, PageRank.",
+    tiers: {
+      /* =============================== TIER 1 =============================== */
+      t1: {
+        chunks: [
+          { id: "markov", title: "The Markov property", goal: "The future depends only on the present.",
+            pages: [
+              { title: "Markov process", fig: { type: "flow", steps: ["past \\(X(t_1)..X(t_{k-1})\\)", "present \\(X(t_k)\\)", "future \\(X(t_{k+1})\\)"] },
+                html: h.def("Markov process", R`\(X(t)\) is a Markov process if, for arbitrary times \(t_1 &lt; t_2 &lt; \cdots &lt; t_k &lt; t_{k+1}\): discrete-valued, \[P(X(t_{k+1}) = x_{k+1} \mid X(t_k) = x_k, \dots, X(t_1) = x_1) = P(X(t_{k+1}) = x_{k+1} \mid X(t_k) = x_k);\] continuous-valued, \[P(a &lt; X(t_{k+1}) \le b \mid X(t_k) = x_k, \dots, X(t_1) = x_1) = P(a &lt; X(t_{k+1}) \le b \mid X(t_k) = x_k).\] I.e. the future of the process depends only on the present and not on the past: the <b>Markov property</b>.`) +
+                  R`<p>Examples: (1) the sum process \(S_n = S_{n-1} + X_n\): \(P(S_{n+1} = s_{n+1} \mid S_n = s_n, \dots, S_1 = s_1) = P(S_{n+1} = s_{n+1} \mid S_n = s_n)\). (2) The Poisson process: \(P(N(t_{k+1}) = x_{k+1} \mid N(t_k) = x_k, \dots) = P(x_{k+1} - x_k \text{ events in } t_{k+1} - t_k \text{ seconds}) = P(N(t_{k+1}) = x_{k+1} \mid N(t_k) = x_k)\).</p>` },
+              { title: "Markov chains", fig: { type: "tiles", items: [["sum process", "", ""], ["counting process", "", ""], ["random walk", "", ""], ["Poisson process", "", ""]] },
+                html: h.def("Markov chain", R`Integer-valued Markov processes are called Markov chains. They can be discrete-time <b>or</b> continuous-time.`) +
+                  R`<p>The Markov property makes joint probabilities of any order simple: \[P(X(t_{k+1}) = x_{k+1}, \dots, X(t_1) = x_1) = P(X(t_1) = x_1)\prod_{i=1}^kP(X(t_{i+1}) = x_{i+1} \mid X(t_i) = x_i).\] E.g. \(P(X(t_{10}) = 12, X(t_7) = 8, X(t_5) = 7, X(t_2) = 4) = P(X(t_{10}) = 12 \mid X(t_7) = 8)P(X(t_7) = 8 \mid X(t_5) = 7)P(X(t_5) = 7 \mid X(t_2) = 4)P(X(t_2) = 4)\).</p>` }
+            ],
+            remember: [R`Markov: \(P(X(t_{k+1}) = x_{k+1} \mid X(t_k), \dots, X(t_1)) = P(X(t_{k+1}) = x_{k+1} \mid X(t_k))\), \(t_1 &lt; \cdots &lt; t_{k+1}\). ✍️`, R`Markov chain: integer-valued Markov process (discrete or continuous time). ✍️`, R`Joint = first PMF × product of one-step conditionals.`],
+            check: [
+              Q(R`The Markov property says the future depends…`, "only on the present", ["only on the past", "on the whole history equally", "on nothing (independent)"], R`Given the present, the past is irrelevant.`),
+              TF(R`The Poisson process is a Markov process.`, true, R`Future counts depend only on the current count (independent increments).`),
+              Q(R`\(P(X_3 = c, X_2 = b, X_1 = a)\) for a Markov chain equals…`, R`\(P(X_1 = a)P(X_2 = b \mid X_1 = a)P(X_3 = c \mid X_2 = b)\)`, [R`\(P(X_1 = a)P(X_2 = b)P(X_3 = c)\)`, R`\(P(X_3 = c \mid X_2 = b, X_1 = a)\)`, R`\(P(X_1 = a)P(X_3 = c \mid X_1 = a)\)`], R`Chain rule + Markov.`),
+              TF(R`A Markov chain must be discrete-time.`, false, R`Discrete-time or continuous-time.`),
+              Q(R`A Markov chain is a Markov process that is…`, "integer-valued", ["Gaussian", "stationary", "continuous-valued"], R`Definition on the slide.`)
+            ] },
+
+          { id: "dtmc", title: "Discrete-time Markov chains and the TPM", goal: "Initial PMF + transition matrix determine everything.",
+            pages: [
+              { title: "Initial PMF and transition probabilities", fig: TWO,
+                html: h.def("Initial PMF", R`\(p_j(0) \equiv P(X_0 = j)\), \(j = 0, 1, \dots\)`) +
+                  h.def("Transition probability matrix (TPM)", R`\(p_{ij} = P(X_{n+1} = j \mid X_n = i)\). Being the same \(\forall n\) means the transition probabilities are <b>homogeneous</b>. \(P = [p_{ij}]\): row = from, column = to. Clearly \(\sum_j p_{ij} = 1\) (each row sums to 1).`) +
+                  h.thm("Probability of a path", R`\[P(X_n = i_n, \dots, X_0 = i_0) = p_{i_0}(0)\prod_{k=0}^{n-1}p_{i_k,i_{k+1}},\] i.e. P(any sequence) = P(initial state) × \(\prod_k\) P(transition \(k\)).`) +
+                  R`<p>For the chain shown: \(P = \begin{bmatrix}0.9 & 0.1\\ 0.5 & 0.5\end{bmatrix}\).</p>` },
+              { title: "Example: binomial counting process", fig: { type: "chain", states: ["0", "1", "2", "3"], edges: [[0, 0, "1−p"], [0, 1, "p"], [1, 1, "1−p"], [1, 2, "p"], [2, 2, "1−p"], [2, 3, "p"], [3, 3, "1−p"]] },
+                html: R`<p>\(S_n = S_{n-1} + X_n\), \(X_n\) ~ Bernoulli(\(p\)): from state \(k\), stay with probability \(1 - p\) or move to \(k + 1\) with probability \(p\):</p>\[P = \begin{bmatrix}1-p & p & 0 & 0 & \cdots\\ 0 & 1-p & p & 0 & \cdots\\ 0 & 0 & 1-p & p & \cdots\\ \vdots & & & \ddots\end{bmatrix}\]`,
+                steps: [R`<b>Problem.</b> Two-state chain above, \(p_0(0) = 1\). \(P(X_0 = 0, X_1 = 0, X_2 = 1, X_3 = 1) = ?\)`, R`\(p_0(0) = 1\).`, R`Transitions: \(p_{00}p_{01}p_{11} = 0.9 \cdot 0.1 \cdot 0.5\).`, R`\(= 0.045\).`] }
+            ],
+            remember: [R`\(p_j(0) = P(X_0 = j)\); \(p_{ij} = P(X_{n+1} = j \mid X_n = i)\), homogeneous if the same \(\forall n\). ✍️`, R`Rows of the TPM sum to 1. ✍️`, R`\(P(X_0 = i_0, \dots, X_n = i_n) = p_{i_0}(0)\prod_k p_{i_ki_{k+1}}\). ✍️`],
+            check: [
+              Q(R`In the TPM, \(p_{ij}\) is…`, R`\(P(X_{n+1} = j \mid X_n = i)\)`, [R`\(P(X_{n+1} = i \mid X_n = j)\)`, R`\(P(X_n = i, X_{n+1} = j)\)`, R`\(P(X_n = j)\)`], R`Row \(i\) = from, column \(j\) = to.`),
+              TF(R`Each column of a TPM sums to 1.`, false, R`Each <b>row</b> sums to 1.`),
+              Q(R`\(P = \begin{bmatrix}0.9 & 0.1\\ 0.5 & 0.5\end{bmatrix}\), \(X_0 = 1\). \(P(X_1 = 1, X_2 = 0) = ?\)`, "0.25", ["0.05", "0.45", "0.5"], R`\(p_{11}p_{10} = 0.5 \cdot 0.5\).`),
+              TF(R`"Homogeneous" means the transition probabilities don't depend on \(n\).`, true, R`Same \(p_{ij}\) at every step.`),
+              Q(R`What determines the whole distribution of a discrete-time Markov chain?`, "the initial PMF and the TPM", ["the TPM only", "the stationary PMF only", "the mean and variance"], R`Path probability formula.`)
+            ] },
+
+          { id: "nstep", title: "n-step transitions and state probabilities", goal: "P(n) = Pⁿ, Chapman–Kolmogorov, p(n) = p(0)Pⁿ.",
+            pages: [
+              { title: "Two steps: sum over the middle state", fig: { type: "html", html: PATHS, caption: "p_ij(2) = Σ_k p_ik p_kj: add up every two-step path through a middle state k." },
+                html: h.def("n-step transition probabilities", R`\(p_{ij}(n) \equiv P(X_{k+n} = j \mid X_k = i)\), \(n &gt; 0\), \(i, j \ge 0\).`) +
+                  R`<p>Two-step path: \(P(X_2 = j, X_1 = k \mid X_0 = i) = P(X_2 = j \mid X_1 = k)P(X_1 = k \mid X_0 = i) = p_{ik}p_{kj}\). To get the total probability of going from \(i\) to \(j\) in 2 steps, sum the probabilities of all possible paths, through all possible \(k\)'s: \(p_{ij}(2) = \sum_k p_{ik}p_{kj}\).</p>` +
+                  h.thm("n-step TPM and Chapman–Kolmogorov", R`\(P(2) = P^2\), and in general \(P(n) = P^n\) (since \(P\) is time-invariant). Chapman–Kolmogorov: \[p_{ij}(l + m) = \sum_k p_{ik}(l)\,p_{kj}(m), \qquad P(l + m) = P(l)P(m) = P^lP^m.\]`) },
+              { title: "State probabilities", fig: { type: "flow", steps: ["\\(\\mathbf p(0)\\)", "× P", "\\(\\mathbf p(1)\\)", "× P", "⋯", "\\(\\mathbf p(n) = \\mathbf p(0)P^n\\)"] },
+                html: h.def("State PMF", R`\(p_j(n) = P(X_n = j)\); the row vector \(\mathbf p(n) = [p_0(n)\ p_1(n)\ \cdots]\) is the state PMF at step \(n\).`) +
+                  R`<p>\(p_j(n) = \sum_i P(X_n = j, X_{n-1} = i) = \sum_i P(X_n = j \mid X_{n-1} = i)P(X_{n-1} = i) = \sum_i p_{ij}p_i(n - 1)\). In matrix form:</p>` +
+                  h.thm("State PMF recursion", R`\(\mathbf p(n) = \mathbf p(n - 1)P\) (a discrete-time dynamical system; \(\mathbf p\) is a row vector), so \(\mathbf p(n) = \mathbf p(0)P^n\ \forall n\). The PMF at any time can be obtained from the initial PMF and the TPM.`),
+                steps: [R`<b>Problem.</b> \(P = \begin{bmatrix}0.9 & 0.1\\ 0.5 & 0.5\end{bmatrix}\), \(\mathbf p(0) = [1\ \ 0]\). Find \(P^2\) and \(\mathbf p(2)\).`, R`\(P^2 = \begin{bmatrix}0.9 \cdot 0.9 + 0.1 \cdot 0.5 & 0.9 \cdot 0.1 + 0.1 \cdot 0.5\\ 0.5 \cdot 0.9 + 0.5 \cdot 0.5 & 0.5 \cdot 0.1 + 0.5 \cdot 0.5\end{bmatrix} = \begin{bmatrix}0.86 & 0.14\\ 0.70 & 0.30\end{bmatrix}\).`, R`\(\mathbf p(2) = \mathbf p(0)P^2 = [0.86\ \ 0.14]\) (the first row).`, R`Check: rows of \(P^2\) still sum to 1.`] }
+            ],
+            remember: [R`\(p_{ij}(n) = P(X_{k+n} = j \mid X_k = i)\); \(P(n) = P^n\). ✍️`, R`Chapman–Kolmogorov: \(p_{ij}(l + m) = \sum_k p_{ik}(l)p_{kj}(m)\). ✍️`, R`\(\mathbf p(n) = \mathbf p(n-1)P = \mathbf p(0)P^n\) (row vector on the left). ✍️`],
+            check: [
+              Q(R`\(p_{ij}(2) = \)…`, R`\(\sum_k p_{ik}p_{kj}\)`, [R`\(p_{ij}^2\)`, R`\(\sum_k p_{ki}p_{jk}\)`, R`\(p_{ii}p_{jj}\)`], R`Sum over the middle state.`),
+              Q(R`The Chapman–Kolmogorov equation in matrix form:`, R`\(P(l + m) = P(l)P(m)\)`, [R`\(P(l + m) = P(l) + P(m)\)`, R`\(P(lm) = P(l)P(m)\)`, R`\(P(l + m) = P(m)P(l)^T\)`], R`Equivalent to \(P^{l+m} = P^lP^m\).`),
+              Q(R`\(\mathbf p(n) = \)…`, R`\(\mathbf p(0)P^n\)`, [R`\(P^n\mathbf p(0)\)`, R`\(\mathbf p(0) + nP\)`, R`\(\mathbf p(0)P\,n\)`], R`Row vector times matrix power.`),
+              Q(R`\(P = \begin{bmatrix}0.9 & 0.1\\ 0.5 & 0.5\end{bmatrix}\). \(p_{10}(2) = ?\)`, "0.70", ["0.50", "0.86", "0.30"], R`\(0.5 \cdot 0.9 + 0.5 \cdot 0.5\).`),
+              TF(R`\(P(n) = P^n\) requires homogeneous (time-invariant) transition probabilities.`, true, R`"Since P is time-invariant."`)
+            ] },
+
+          { id: "stationary", title: "Stationary (steady-state) PMF", goal: "Solve π = πP with Σπ = 1.",
+            pages: [
+              { title: "π = πP", fig: TWO,
+                html: R`<p>In some cases the probabilities \(p_j(n)\) approach a fixed point as \(n \to \infty\).</p>` +
+                  h.def("Stationary state PMF (SSP)", R`The PMF \(\boldsymbol\pi = [\pi_1\ \pi_2\ \cdots]\) with \[\pi_j = \sum_i p_{ij}\pi_i\ \ \forall j \quad\Leftrightarrow\quad \boldsymbol\pi = \boldsymbol\pi P, \qquad \sum_i\pi_i = 1.\]`) +
+                  h.why(R`If \(\mathbf p(n) \to \boldsymbol\pi\), take limits in \(\mathbf p(n) = \mathbf p(n - 1)P\): \(\boldsymbol\pi = \boldsymbol\pi P\). Flow reading: the long-term fraction of time in \(j\) = sum over \(i\) of (fraction of time in \(i\)) × \(P(i \to j)\).`),
+                steps: [R`<b>Problem.</b> \(P = \begin{bmatrix}0.9 & 0.1\\ 0.5 & 0.5\end{bmatrix}\). Find \(\boldsymbol\pi\).`, R`\(\pi_0 = 0.9\pi_0 + 0.5\pi_1 \Rightarrow 0.1\pi_0 = 0.5\pi_1 \Rightarrow \pi_0 = 5\pi_1\).`, R`\(\pi_0 + \pi_1 = 1 \Rightarrow 6\pi_1 = 1\).`, R`\(\boldsymbol\pi = [5/6\ \ 1/6]\). (General two-state with \(p_{01} = a\), \(p_{10} = b\): \(\boldsymbol\pi = [\frac{b}{a+b}\ \ \frac{a}{a+b}]\).)`] }
+            ],
+            remember: [R`Stationary PMF: \(\boldsymbol\pi = \boldsymbol\pi P\), \(\sum_i\pi_i = 1\). ✍️`, R`Component form: \(\pi_j = \sum_i\pi_ip_{ij}\).`, R`Two-state (\(p_{01} = a\), \(p_{10} = b\)): \(\pi = [b/(a+b),\ a/(a+b)]\).`],
+            check: [
+              Q(R`The stationary PMF satisfies…`, R`\(\boldsymbol\pi = \boldsymbol\pi P\) and \(\sum\pi_i = 1\)`, [R`\(\boldsymbol\pi = P\boldsymbol\pi\)`, R`\(\boldsymbol\pi P = \mathbf 0\)`, R`\(\boldsymbol\pi = P^T\) row 1`], R`Row vector on the left.`),
+              Q(R`Two-state chain, \(p_{01} = 0.2\), \(p_{10} = 0.3\). \(\pi_0 = ?\)`, "0.6", ["0.4", "0.2", "0.5"], R`\(b/(a + b) = 0.3/0.5\).`),
+              TF(R`\(\boldsymbol\pi = \boldsymbol\pi P\) alone (without \(\sum\pi_i = 1\)) determines \(\boldsymbol\pi\) uniquely.`, false, R`Any multiple also works; normalization fixes it.`),
+              Q(R`\(P = \begin{bmatrix}0 & 1\\ 1 & 0\end{bmatrix}\). The stationary PMF is…`, R`\([1/2\ \ 1/2]\)`, [R`\([1\ \ 0]\)`, R`\([0\ \ 1]\)`, R`it doesn't exist`], R`\(\pi_0 = \pi_1\). (But \(\mathbf p(n)\) oscillates: the chain is periodic.)`)
+            ] }
+        ],
+        cards: [
+          [R`Markov property (discrete-valued)`, R`\(P(X(t_{k+1}) = x_{k+1} \mid X(t_k) = x_k, \dots, X(t_1) = x_1) = P(X(t_{k+1}) = x_{k+1} \mid X(t_k) = x_k)\), \(t_1 &lt; \cdots &lt; t_{k+1}\).`],
+          [R`Markov property (continuous-valued)`, R`\(P(a &lt; X(t_{k+1}) \le b \mid X(t_k), \dots, X(t_1)) = P(a &lt; X(t_{k+1}) \le b \mid X(t_k) = x_k)\).`],
+          [R`Define a Markov chain`, R`An integer-valued Markov process (discrete-time or continuous-time).`],
+          [R`Four examples of Markov chains`, R`Sum process, counting process, random walk, Poisson process.`],
+          [R`Joint probability of a Markov process`, R`\(P(X(t_1) = x_1)\prod_i P(X(t_{i+1}) = x_{i+1} \mid X(t_i) = x_i)\)`],
+          [R`Initial PMF`, R`\(p_j(0) = P(X_0 = j)\)`],
+          [R`Transition probability \(p_{ij}\); homogeneous`, R`\(P(X_{n+1} = j \mid X_n = i)\); homogeneous if the same for all \(n\).`],
+          [R`Row sums of a TPM`, R`\(\sum_j p_{ij} = 1\)`],
+          [R`Probability of a path \(i_0, \dots, i_n\)`, R`\(p_{i_0}(0)\prod_{k=0}^{n-1}p_{i_ki_{k+1}}\)`],
+          [R`n-step transition probability`, R`\(p_{ij}(n) = P(X_{k+n} = j \mid X_k = i)\); \(P(n) = P^n\).`],
+          [R`Chapman–Kolmogorov equation`, R`\(p_{ij}(l + m) = \sum_k p_{ik}(l)p_{kj}(m)\); \(P(l + m) = P(l)P(m)\).`],
+          [R`State PMF recursion`, R`\(\mathbf p(n) = \mathbf p(n - 1)P\) ⇒ \(\mathbf p(n) = \mathbf p(0)P^n\).`],
+          [R`Stationary state PMF`, R`\(\boldsymbol\pi = \boldsymbol\pi P\), \(\sum_i\pi_i = 1\).`],
+          [R`Stationary PMF of a two-state chain (\(p_{01} = a\), \(p_{10} = b\))`, R`\([b/(a+b),\ a/(a+b)]\)`]
+        ]
+      },
+
+      /* =============================== TIER 2 =============================== */
+      t2: {
+        chunks: [
+          { id: "classes", title: "Classifying states", goal: "Accessible, communicate, classes, irreducible.",
+            pages: [
+              { title: "Communicating classes", fig: { type: "chain", states: ["1", "2", "3", "4", "5"], layout: "circle", edges: [[0, 2, ""], [2, 1, ""], [1, 0, ""], [2, 2, ""], [1, 3, ""], [3, 4, ""], [4, 3, ""], [4, 4, ""]], hi: [3, 4] },
+                html: R`<ul><li>State \(j\) is <b>accessible</b> from state \(i\) if \(p_{ij}(n) &gt; 0\) for some \(n \ge 0\).</li><li>States \(i\) and \(j\) <b>communicate</b>, \(i \leftrightarrow j\), if \(i\) is accessible from \(j\) and \(j\) from \(i\).</li><li>\(i \leftrightarrow i\); and \(i \leftrightarrow j\), \(j \leftrightarrow k\) ⇒ \(i \leftrightarrow k\).</li></ul>` +
+                  h.def("Class; irreducible", R`States \(i\) and \(j\) belong to the same <b>class</b> if \(i \leftrightarrow j\). The set of states \(S = \bigcup_k\text{Class}_k\), with \(\text{Class}_k \cap \text{Class}_l = \emptyset\) for \(k \ne l\). If a Markov chain has only one class, it is called <b>irreducible</b>.`) +
+                  R`<p>In the figure: {1, 2, 3} is one class (it can leave to 4 but never return: transient); {4, 5} is another (once there, it stays: recurrent). The binomial counting chain has every state in its own class: not irreducible.</p>` }
+            ],
+            remember: [R`Accessible: \(p_{ij}(n) &gt; 0\) for some \(n \ge 0\). ✍️`, R`Communicate \(i \leftrightarrow j\): each accessible from the other; reflexive, symmetric, transitive. ✍️`, R`Classes partition the states; one class ⇒ irreducible. ✍️`],
+            check: [
+              Q(R`States \(i\) and \(j\) communicate if…`, R`each is accessible from the other`, [R`\(p_{ij} &gt; 0\)`, R`\(j\) is accessible from \(i\)`, R`they have the same stationary probability`], R`Both directions.`),
+              Q(R`A Markov chain is irreducible if…`, "it has only one class", ["all states are recurrent", "it has a stationary PMF", "every p_ij > 0"], R`Every state communicates with every other.`),
+              TF(R`Two different communicating classes can share a state.`, false, R`Classes are disjoint.`),
+              TF(R`If \(i \leftrightarrow j\) and \(j \leftrightarrow k\) then \(i \leftrightarrow k\).`, true, R`Communication is transitive.`),
+              Q(R`In the binomial counting chain (move up with prob. p or stay), how many states does each class have?`, "1", ["2", "all of them", "0"], R`You can never go back down.`)
+            ] },
+
+          { id: "recurrence", title: "Recurrence and transience", goal: "f_i = 1 vs < 1; test with Σ p_ii(n).",
+            pages: [
+              { title: "Definitions", fig: { type: "vs", items: [["Recurrent", R`\(f_i = 1\)<br>infinitely many returns<br>\(\sum_n p_{ii}(n) = \infty\)`], ["Transient", R`\(f_i &lt; 1\)<br>finitely many returns<br>\(\sum_n p_{ii}(n) &lt; \infty\)`]] },
+                html: h.def("Recurrent and transient states", R`Let \(f_i \equiv P(X_n \text{ ever returns to } i \mid X_0 = i)\). If \(f_i = 1\), \(i\) is <b>recurrent</b>; if \(f_i &lt; 1\), \(i\) is <b>transient</b>.`) +
+                  R`<p>If \(i\) is recurrent and \(X_0 = i\) ⇒ infinite number of returns to \(i\). If transient ⇒ finite number of returns.</p>` +
+                  h.thm("Test", R`\(i\) is recurrent iff \(\sum_{n=1}^\infty p_{ii}(n) = \infty\); transient iff \(\sum_{n=1}^\infty p_{ii}(n) &lt; \infty\).`) +
+                  h.why(R`Let \(I_i(X_k) = 1\) if \(X_k = i\), else 0. \[E(\text{number of returns to } i \mid X_0 = i) = E\Big(\sum_{n=1}^\infty I_i(X_n) \,\Big|\, X_0 = i\Big) = \sum_{n=1}^\infty P(X_n = i \mid X_0 = i) = \sum_{n=1}^\infty p_{ii}(n),\] since for a binary RV \(z\), \(E(z) = P(z = 1)\). Recurrent ⇔ infinitely many returns ⇔ this sum is infinite.`) },
+              { title: "Class properties", fig: { type: "chain", states: ["1", "2", "3", "4", "5"], edges: [[0, 0, ""], [0, 1, ""], [1, 2, ""], [2, 3, ""], [3, 3, ""], [3, 4, ""], [1, 4, "", -0.4], [4, 0, "", 0.5], [4, 4, ""]] },
+                html: h.thm("Recurrence is a class property", R`If \(i\) is recurrent and \(i \in \text{Class}_k\), then all \(j \in \text{Class}_k\) are recurrent. If \(i\) is transient, all \(j\) in its class are transient. ⇒ The states of an irreducible Markov chain are either all transient or all recurrent.`) +
+                  h.thm("Finite chains", R`If the number of states is finite, not all states can be transient. ⇒ All states in a finite-state irreducible Markov chain are recurrent.`) +
+                  R`<p>The figure is an irreducible chain (every state reaches every other), with 5 states: all recurrent.</p>` }
+            ],
+            remember: [R`\(f_i = P(\text{ever return to } i \mid X_0 = i)\): recurrent if 1, transient if \(&lt; 1\). ✍️`, R`Recurrent ⇔ \(\sum_n p_{ii}(n) = \infty\) (= expected number of returns). ✍️`, R`Recurrence/transience is a class property. ✍️`, R`Finite irreducible ⇒ all states recurrent. ✍️`],
+            check: [
+              Q(R`State \(i\) is transient iff…`, R`\(\sum_n p_{ii}(n) &lt; \infty\)`, [R`\(\sum_n p_{ii}(n) = \infty\)`, R`\(p_{ii} = 0\)`, R`\(\pi_i = 0\)`], R`Finitely many expected returns.`),
+              TF(R`A finite-state irreducible Markov chain can have all its states transient.`, false, R`Finite ⇒ not all transient; irreducible ⇒ all recurrent.`),
+              TF(R`If one state of a class is recurrent, every state of that class is recurrent.`, true, R`Class property.`),
+              Q(R`\(\sum_{n=1}^\infty p_{ii}(n)\) equals…`, R`the expected number of returns to \(i\) starting from \(i\)`, [R`the probability of ever returning`, R`the mean return time`, R`\(\pi_i\)`], R`Sum of indicator expectations.`),
+              Q(R`If \(i\) is recurrent and \(X_0 = i\), the number of returns to \(i\) is…`, "infinite (with probability 1)", ["exactly one", "finite", "geometric"], R`Each return restarts the process.`)
+            ] },
+
+          { id: "period", title: "Periodicity", goal: "Period = gcd of possible return times; aperiodic = period 1.",
+            pages: [
+              { title: "Period of a state", fig: { type: "multi", figs: [{ type: "chain", states: ["1", "2", "3"], layout: "circle", edges: [[0, 1, "1"], [1, 2, "1"], [2, 0, "1"]] }, { type: "chain", states: ["1", "2", "3"], layout: "circle", edges: [[0, 1, "1"], [1, 2, "0.7"], [1, 0, "0.3"], [2, 0, "1"]] }] },
+                html: h.def("Period", R`If for state \(i\), \(p_{ii}(n) = 0\) except when \(n\) is a multiple of \(d\), where \(d\) is the largest such integer, \(i\) has <b>period</b> \(d\). Period is also a class property. An irreducible Markov chain is <b>aperiodic</b> if all of its states have period 1.`) +
+                  R`<p>Top: 1→2→3→1 with probability 1: returns only at 3, 6, 9, …: <b>periodic</b> (period 3). Bottom: from 2 go back to 1 with 0.3: returns to 1 in 2 steps (1→2→1) or 3 steps (1→2→3→1); gcd(2, 3) = 1: <b>aperiodic</b>.</p>`,
+                steps: [R`<b>Problem.</b> 0→1 (1); 1→0 (1/2), 1→2 (1/2); 2→3 (1); 3→0 (1). Period?`, R`Returns to 0: 0→1→0 (2 steps), 0→1→2→3→0 (4 steps), and combinations: {2, 4, 6, 8, …}.`, R`Returns to 2: 2→3→0→1→2 (4 steps), plus extra 0→1→0 loops (2 each): {4, 6, 8, …}.`, R`gcd = 2 for every state: period 2.`] }
+            ],
+            remember: [R`Period \(d\): largest integer such that \(p_{ii}(n) = 0\) unless \(d \mid n\) (gcd of return times). ✍️`, R`Period is a class property.`, R`Aperiodic: all states have period 1. ✍️`, R`A self-loop (\(p_{ii} &gt; 0\)) makes a state aperiodic.`],
+            check: [
+              Q(R`Possible return times to \(i\): {4, 6, 8, 10, …}. Period?`, "2", ["4", "1", "6"], R`gcd = 2.`),
+              Q(R`Possible return times {2, 3, 4, 5, …}. Period?`, "1", ["2", "3", "undefined"], R`gcd(2, 3) = 1: aperiodic.`),
+              TF(R`If \(p_{ii} &gt; 0\), state \(i\) is aperiodic.`, true, R`A return in 1 step makes the gcd 1.`),
+              TF(R`Different states in the same class can have different periods.`, false, R`Period is a class property.`),
+              Q(R`1→2→3→1 deterministically. Period of each state?`, "3", ["1", "2", "∞"], R`Returns only at multiples of 3.`)
+            ] },
+
+          { id: "limiting", title: "Limiting probabilities and ergodic chains", goal: "π_i = 1/E(T_i); positive vs null recurrent; the theorems.",
+            pages: [
+              { title: "Fraction of time in a state", fig: { type: "flow", steps: ["returns to i at gaps T_i(1), T_i(2), …", "fraction of time in i = k / Σ T_i(q)", "LLN: → 1/E(T_i)", "= π_i"] },
+                html: R`<p>Let \(X_0 = i\), \(i\) recurrent; \(T_i(q)\) = interval between the \((q - 1)\)th and \(q\)th returns to \(i\). Fraction of time spent in \(i\) after \(k\) returns \(= k/\sum_{q=1}^kT_i(q)\) (total time in the denominator). As \(k \to \infty\), by the law of large numbers, \[\text{fraction of time in } i \to \frac{1}{E(T_i)} \equiv \pi_i,\] the long-term fraction of time spent in state \(i\).</p>` +
+                  h.def("Positive recurrent, null recurrent, ergodic", R`\(i\) is <b>positive recurrent</b> if \(E(T_i) &lt; \infty\), \(\pi_i &gt; 0\). <b>Null recurrent</b> if \(E(T_i) = \infty\), \(\pi_i = 0\) (e.g. all states in a random walk with \(p = 0.5\)). \(i\) is <b>ergodic</b> if it is positive recurrent and aperiodic. <b>Ergodic Markov chain</b>: irreducible, aperiodic, positive recurrent.`) },
+              { title: "The limit theorems", fig: { type: "vs", items: [["Irreducible, aperiodic, positive recurrent", R`\(\lim_{n\to\infty}p_{ij}(n) = \pi_j\ \forall i, j\)<br>unique solution of π = πP, Σπ = 1`], ["Irreducible, aperiodic, null recurrent", R`\(\lim_{n\to\infty}p_{ij}(n) = 0\ \forall i, j\)<br>no steady-state PMF`]] },
+                html: R`<p>The \(\pi_j\) satisfy the rule for the stationary state PMF: \(\pi_j = \sum_i\pi_ip_{ij}\ \forall j\), \(\sum_j\pi_j = 1\) (A). Because: long-term fraction of time in which \(j\) follows \(i\) = (fraction of time in \(i\)) × \(P(i \to j) = \pi_ip_{ij}\); and the fraction of time in \(j\) = \(\sum_i\)(fraction of time in which \(j\) follows \(i\)) = \(\sum_i\pi_ip_{ij}\).</p>` +
+                  h.thm("Ergodic chains", R`For an irreducible, aperiodic and positive recurrent Markov chain, \[\lim_{n\to\infty}p_{ij}(n) = \pi_j\quad\forall i, j,\] where \(\pi_j\) is the unique non-negative solution of (A).`) +
+                  R`<p>What this means: the \(n\)-step transition probabilities approach constants independent of \(n\), equal to the steady-state PMF; the probability of being in state \(j\) after \(n\) steps becomes independent of the current state ⇒ the \(n\)-step TPM comes to have identical rows, each equal to \(\boldsymbol\pi\). Steady state prob of \(j\) = long-term fraction of time in \(j\) → ergodicity. The steady state may not exist in all cases, but it always does when the chain is irreducible, aperiodic and positive recurrent.</p>` +
+                  h.thm("Null recurrent chains", R`For an irreducible, aperiodic and null recurrent Markov chain, \(\lim_{n\to\infty}p_{ij}(n) = 0\ \forall i, j\), and no steady-state PMF emerges. Still \(\sum_jp_{ij}(n) = 1\ \forall i\) (e.g. in a random walk the probability of any one state in \(n\) steps → 0, but the sum over all states is 1).`) },
+              { title: "Chains with multiple classes", fig: { type: "chain", states: ["1", "2", "3", "4"], edges: [[0, 0, ""], [0, 1, ""], [0, 2, "", -0.4], [1, 1, ""], [2, 3, ""], [3, 2, ""]], hi: [1, 2, 3] },
+                html: R`<p>If a Markov chain is not irreducible but has some positive recurrent classes, each of these classes can be seen as its own ergodic Markov chain with its own steady-state PMF. The main chain will eventually enter one of these classes and remain in it, its distribution converging to the steady-state PMF of that class. However, the process as a whole does not have a unique steady-state PMF, and long-term probabilities are path-dependent.</p>` }
+            ],
+            remember: [R`\(\pi_i = 1/E(T_i)\): long-term fraction of time in \(i\). ✍️`, R`Positive recurrent: \(E(T_i) &lt; \infty\), \(\pi_i &gt; 0\). Null recurrent: \(E(T_i) = \infty\), \(\pi_i = 0\). ✍️`, R`Ergodic chain: irreducible, aperiodic, positive recurrent. ✍️`, R`Ergodic ⇒ \(\lim p_{ij}(n) = \pi_j\ \forall i\), unique solution of \(\pi = \pi P\), \(\sum\pi = 1\); \(P^n\) → identical rows \(\boldsymbol\pi\). ✍️`, R`Irreducible aperiodic null recurrent ⇒ \(p_{ij}(n) \to 0\), no steady state.`, R`Multiple recurrent classes: no unique steady state; path-dependent.`],
+            check: [
+              Q(R`Mean return time to state 2 is 4 steps (ergodic chain). \(\pi_2 = ?\)`, "1/4", ["4", "1/2", "can't tell"], R`\(\pi_i = 1/E(T_i)\).`),
+              Q(R`An ergodic Markov chain is…`, "irreducible, aperiodic and positive recurrent", ["irreducible and recurrent", "aperiodic and finite", "positive recurrent only"], R`All three.`),
+              TF(R`For an ergodic chain, every row of \(P^n\) tends to \(\boldsymbol\pi\).`, true, R`\(\lim p_{ij}(n) = \pi_j\) for all \(i\).`),
+              Q(R`The symmetric random walk (\(p = 0.5\)) on the integers is…`, "null recurrent", ["positive recurrent", "transient", "periodic with period 1"], R`Returns surely, but \(E(T_i) = \infty\). (It has period 2, too.)`),
+              TF(R`For an irreducible, aperiodic, null recurrent chain, \(\lim_{n\to\infty}p_{ij}(n) = 0\) for all \(i, j\).`, true, R`No steady-state PMF.`),
+              TF(R`A chain with two separate closed recurrent classes has a unique stationary PMF.`, false, R`Long-term behavior depends on which class it enters.`)
+            ] }
+        ],
+        cards: [
+          [R`State \(j\) accessible from \(i\)`, R`\(p_{ij}(n) &gt; 0\) for some \(n \ge 0\).`],
+          [R`States \(i, j\) communicate`, R`\(i\) accessible from \(j\) and \(j\) from \(i\); \(i \leftrightarrow j\).`],
+          [R`Define a class; irreducible chain`, R`Class: states that communicate. Irreducible: only one class.`],
+          [R`Define recurrent / transient (via \(f_i\))`, R`\(f_i = P(\text{ever return to } i \mid X_0 = i)\); recurrent if \(f_i = 1\), transient if \(f_i &lt; 1\).`],
+          [R`Recurrence test with \(p_{ii}(n)\)`, R`Recurrent iff \(\sum_{n \ge 1}p_{ii}(n) = \infty\); transient iff \(&lt; \infty\).`],
+          [R`Why \(\sum_n p_{ii}(n)\) tests recurrence`, R`It equals the expected number of returns to \(i\): \(E\sum_nI_i(X_n) = \sum_nP(X_n = i \mid X_0 = i)\).`],
+          [R`Class properties of Markov chain states`, R`Recurrence, transience and period.`],
+          [R`Finite-state irreducible chain: recurrent or transient?`, R`All states recurrent (finite chains can't have all states transient).`],
+          [R`Define the period of a state`, R`Largest \(d\) such that \(p_{ii}(n) = 0\) unless \(n\) is a multiple of \(d\).`],
+          [R`Aperiodic chain`, R`Irreducible with all states of period 1.`],
+          [R`\(\pi_i\) and the mean return time`, R`\(\pi_i = 1/E(T_i)\) = long-term fraction of time in \(i\).`],
+          [R`Positive vs null recurrent`, R`Positive: \(E(T_i) &lt; \infty\), \(\pi_i &gt; 0\). Null: \(E(T_i) = \infty\), \(\pi_i = 0\).`],
+          [R`Ergodic state; ergodic Markov chain`, R`State: positive recurrent and aperiodic. Chain: irreducible, aperiodic, positive recurrent.`],
+          [R`Limit theorem for ergodic chains`, R`\(\lim_{n\to\infty}p_{ij}(n) = \pi_j\ \forall i, j\), \(\pi\) the unique non-negative solution of \(\pi = \pi P\), \(\sum\pi = 1\).`],
+          [R`Limit theorem for irreducible aperiodic null recurrent chains`, R`\(\lim_{n\to\infty}p_{ij}(n) = 0\ \forall i, j\); no steady-state PMF.`],
+          [R`Why \(\pi_j = \sum_i\pi_ip_{ij}\) (flow argument)`, R`Fraction of time in \(j\) = sum over \(i\) of fraction of time in \(i\) × \(P(i \to j)\).`],
+          [R`Chain with several positive recurrent classes`, R`Each class has its own steady state; the chain ends in one; no unique steady state, path-dependent.`]
+        ]
+      },
+
+      /* =============================== TIER 3 =============================== */
+      t3: {
+        chunks: [
+          { id: "notmarkov", title: "A process that is not Markov", goal: "Y_n = (X_n + X_{n−1})/2 remembers more than one step.",
+            pages: [
+              { title: "Moving average of bits", fig: { type: "grid", colLabels: ["y", "0", "1/2", "1"], rows: [["\\(P(Y_n = y)\\)", "1/4", "1/2", "1/4"]] },
+                html: R`<p>\(Y_n = \frac12(X_n + X_{n-1})\), \(X_k\) ~ Bernoulli(\(p = 1/2\)) iid. Is \(Y_n\) Markov? Clearly \(Y_n \in \{0, 1/2, 1\}\) with the PMF above.</p>`,
+                steps: [R`\(P(Y_n = 1 \mid Y_{n-1} = \tfrac12) = \dfrac{P(Y_n = 1, Y_{n-1} = \frac12)}{P(Y_{n-1} = \frac12)} = \dfrac{P(X_n = 1, X_{n-1} = 1, X_{n-2} = 0)}{1/2} = \dfrac{1/8}{1/2} = \dfrac14\) (\(Y_n = 1\) needs \(X_n = X_{n-1} = 1\); then \(Y_{n-1} = \frac12\) needs \(X_{n-2} = 0\)).`, R`But \(P(Y_n = 1 \mid Y_{n-1} = \frac12, Y_{n-2} = 1) = 0\): the sequence \(1, \frac12, 1\) is impossible (\(Y_{n-2} = 1\) forces \(X_{n-2} = 1\), but \(Y_n = 1\) and \(Y_{n-1} = \frac12\) force \(X_{n-2} = 0\)).`, R`\(\frac14 \ne 0\): conditioning on more of the past changes the answer ⇒ \(Y_n\) is <b>not Markov</b>.`] }
+            ],
+            remember: [R`To show "not Markov": find a case where adding a past value to the condition changes the probability.`, R`\(Y_n = (X_n + X_{n-1})/2\) is not Markov.`],
+            check: [
+              TF(R`A function of a Markov chain (or of iid bits) is always Markov.`, false, R`\(Y_n = (X_n + X_{n-1})/2\) is a counterexample.`),
+              Q(R`For \(Y_n = (X_n + X_{n-1})/2\) with fair bits, \(P(Y_n = 1/2) = ?\)`, "1/2", ["1/4", "1/3", "3/4"], R`\(X_n \ne X_{n-1}\): two of four patterns.`),
+              Q(R`Which shows \(Y_n\) is not Markov?`, R`\(P(Y_n = 1 \mid Y_{n-1} = \frac12) \ne P(Y_n = 1 \mid Y_{n-1} = \frac12, Y_{n-2} = 1)\)`, [R`\(P(Y_n = 1) \ne P(Y_n = 0)\)`, R`\(Y_n\) takes three values`, R`\(Y_n\) is not WSS`], R`Extra past information changes the conditional.`)
+            ] },
+
+          { id: "pagerank", title: "Application: Google PageRank", goal: "Importance of a page = its steady-state probability.",
+            pages: [
+              { title: "Pages as states", fig: { type: "chain", states: ["1", "2", "3", "4", "5"], layout: "circle", edges: [[0, 1, ""], [0, 3, ""], [0, 4, ""], [1, 2, ""], [1, 3, ""], [1, 4, ""], [3, 2, ""], [4, 0, ""], [4, 1, ""]] },
+                html: R`<p><b>Given</b>: the WWW, a graph of pages (nodes) and hyperlinks (directed edges). <b>Goal</b>: a number quantifying the importance of each page. <b>Assumption</b>: importance ↔ how often a page is visited relative to others.</p><p><b>Approach</b>: pages are states of a discrete-time Markov chain; estimate transition probabilities from click data; where data is missing, or for pages with no outgoing links, assume probabilities (e.g. equal for all pages); modify the TPM to make the chain irreducible and to add special information; compute the steady-state PMF; use \(\pi_k\) as the importance of page \(k\).</p>` +
+                  R`<p>Example TPM (no click data): \(P = \begin{bmatrix}0 & \frac12 & 0 & \frac14 & \frac14\\ 0 & 0 & \frac13 & \frac13 & \frac13\\ 0&0&0&0&0\\ 0&0&1&0&0\\ \frac34 & \frac14 & 0&0&0\end{bmatrix}\). Page 3 has no outgoing links (a zero row: not a valid TPM). Fix: from page 3 visit every page with equal probability, row 3 = \([\frac15\ \frac15\ \frac15\ \frac15\ \frac15]\), giving \(P'\). In fact row 3 can be any vector \(\mathbf v\) with \(\mathbf v^T\mathbf u = 1\), \(\mathbf u = [1\ 1\ 1\ 1\ 1]^T\).</p>` },
+              { title: "Personalization and computing it", fig: { type: "flow", steps: ["\\(P'\\) (dangling rows fixed)", "\\(P_f = \\alpha P' + (1 - \\alpha)Q\\)", "iterate \\(\\mathbf p(k+1) = \\mathbf p(k)P_f\\)", "\\(\\boldsymbol\\pi\\) = PageRank"] },
+                html: R`<p>The process may still not be irreducible (unlikely on the WWW), and we may want to add "magic sauce" information → <b>personalization</b>. Define a personalization vector \(\mathbf v\) with \(\mathbf u^T\mathbf v = 1\) and \(Q = \mathbf u\mathbf v^T\) (a 5 × 5 matrix whose every row is \(\mathbf v^T\)).</p>` +
+                  h.def("Final TPM", R`\(P_f = \alpha P' + (1 - \alpha)Q\), \(0 &lt; \alpha &lt; 1\).`) +
+                  R`<p>Calculation: choose an initial rank (PMF) vector, e.g. \(\mathbf p(0) = [\frac15\ \frac15\ \frac15\ \frac15\ \frac15]\); iterate \(\mathbf p(k + 1) = \mathbf p(k)P_f\) until \(\mathbf p(k)\) converges sufficiently. This can be computationally quite expensive.</p>` +
+                  h.why(R`(Standard teaching.) If every entry of \(\mathbf v\) is positive, every entry of \(P_f\) is positive: the chain is irreducible and aperiodic (and finite, so positive recurrent), i.e. ergodic, so the iteration converges to the unique \(\boldsymbol\pi\).`) }
+            ],
+            remember: [R`PageRank of page \(k\) = steady-state probability \(\pi_k\) of the web-surfing chain.`, R`Fix dangling pages (zero rows) with a PMF row; personalize: \(P_f = \alpha P' + (1 - \alpha)\mathbf u\mathbf v^T\).`, R`Compute by iterating \(\mathbf p(k+1) = \mathbf p(k)P_f\).`],
+            check: [
+              Q(R`Why must row 3 (a page with no links) be changed?`, "a TPM row must sum to 1", ["it makes the chain periodic", "it makes the page too important", "Markov chains can't have 5 states"], R`A zero row isn't a probability distribution.`),
+              TF(R`\(Q = \mathbf u\mathbf v^T\) has every row equal to \(\mathbf v^T\).`, true, R`\(\mathbf u\) is all ones.`),
+              Q(R`PageRank uses which quantity as a page's importance?`, "its steady-state probability", ["its number of outgoing links", "its mean return time", "its period"], R`How often it's visited in the long run.`),
+              TF(R`Each row of \(P_f = \alpha P' + (1 - \alpha)Q\) sums to 1.`, true, R`A convex combination of two TPMs.`)
+            ] }
+        ],
+        cards: [
+          [R`Show \(Y_n = (X_n + X_{n-1})/2\) is not Markov`, R`\(P(Y_n = 1 \mid Y_{n-1} = \frac12) = \frac14\) but \(P(Y_n = 1 \mid Y_{n-1} = \frac12, Y_{n-2} = 1) = 0\).`],
+          [R`PageRank idea`, R`Pages = states of a Markov chain; importance = steady-state probability.`],
+          [R`PageRank final TPM`, R`\(P_f = \alpha P' + (1 - \alpha)Q\), \(Q = \mathbf u\mathbf v^T\), \(\mathbf u^T\mathbf v = 1\).`],
+          [R`How PageRank is computed`, R`Iterate \(\mathbf p(k+1) = \mathbf p(k)P_f\) from an initial PMF until it converges.`]
+        ]
+      }
+    }
+  });
+})();
