@@ -1,5 +1,5 @@
 /* Anki: simple spaced repetition over each lecture's cards.
-   A tier's cards unlock when that tier is finished in Learn (Learn.tierDone).
+   Every deck is always open (Anna, 2026-12-08: no Learn requirement).
    Scheduling (a light SM-2, like Anki):
      new / learning:  Again → 1 min, Good → 10 min then graduate to 1 day, Easy → graduate to 4 days
      review:          Again → back to 10-min relearning, interval halved, ease −0.2
@@ -7,7 +7,7 @@
                       Good  → interval × ease
                       Easy  → interval × ease × 1.3, ease +0.15
    Cram mode ignores the schedule (Again puts the card a few cards back) and saves nothing.
-   Progress: localStorage "colin:<course>:anki" = { cards: { id: { due, ivl, ease, reps, lapses, step } }, day: { date, newSeen }, newPerDay, unlockAll }. */
+   Progress: localStorage "colin:<course>:anki" = { cards: { id: { due, ivl, ease, reps, lapses, step } }, day: { date, newSeen }, newPerDay }. */
 (function () {
   "use strict";
   var C = window.Course, MIN = 60000, DAY = 86400000;
@@ -29,7 +29,7 @@
     var out = [];
     course.lectures.forEach(function (lec) {
       C.tiers.forEach(function (t) {
-        var tier = lec.tiers[t.id], open = st.unlockAll || window.Learn.tierDone(course, lec, t.id);
+        var tier = lec.tiers[t.id], open = true;
         (tier.cards || []).forEach(function (c, i) { out.push({ id: course.id + "|" + lec.id + "|" + t.id + "|" + i, front: c[0], back: c[1], lec: lec, tier: t, open: open }); });
       });
     });
@@ -77,20 +77,18 @@
     var newLeft = Math.max(0, st.newPerDay - st.day.newSeen);
     el.innerHTML = crumbs(course) +
       '<header class="page-head"><p class="eyebrow">' + esc(course.title) + '</p><h1>Anki</h1><p class="lead">Show the front, say the answer in your head, flip, then rate it: <b>Again</b> if you missed it (see it again in a minute), <b>Good</b> if you got it, <b>Easy</b> if it was instant. Cards you know get spaced further apart; cards you miss come back fast.</p></header>' +
-      (tot.open ? '<a class="big-action" href="' + href(course, "all") + '">▶ Study all unlocked decks · <span class="c-new">' + Math.min(tot.new, newLeft) + ' new</span> · <span class="c-learn">' + tot.learn + ' learning</span> · <span class="c-due">' + tot.due + " due</span></a>" : '<p class="all-done">No cards unlocked yet. Finish a tier in <a href="#/' + course.id + '/learn">Learn</a> to unlock its cards.</p>') +
+      (tot.open ? '<a class="big-action" href="' + href(course, "all") + '">▶ Study all decks · <span class="c-new">' + Math.min(tot.new, newLeft) + ' new</span> · <span class="c-learn">' + tot.learn + ' learning</span> · <span class="c-due">' + tot.due + " due</span></a>" : '<p class="all-done">No cards yet.</p>') +
       '<table class="decks"><tr><th>Deck</th><th>New</th><th>Learning</th><th>Due</th><th></th></tr>' + course.lectures.map(function (lec) {
         var list = all.filter(function (c) { return c.lec === lec; }), n = counts(list, st, now);
-        var tiers = C.tiers.map(function (t) { var tl = list.filter(function (c) { return c.tier === t; }); if (!tl.length) return ""; return '<span class="lock ' + (tl[0].open ? "on" : "") + '" title="' + t.name + '">' + (tl[0].open ? "🔓" : "🔒") + " " + t.title + " (" + tl.length + ")</span>"; }).join("");
+        var tiers = C.tiers.map(function (t) { var tl = list.filter(function (c) { return c.tier === t; }); if (!tl.length) return ""; return '<span class="lock on" title="' + t.name + '">' + t.title + " (" + tl.length + ")</span>"; }).join("");
         return '<tr class="' + (n.open ? "" : "locked") + '"><td><b>Lecture ' + lec.n + "</b> · " + esc(lec.title) + '<div class="locks">' + tiers + "</div></td>" +
           '<td class="c-new">' + n.new + '</td><td class="c-learn">' + n.learn + '</td><td class="c-due">' + n.due + "</td><td>" +
           (n.open ? '<a class="btn small primary" href="' + href(course, lec.id) + '">Study</a> <a class="btn small" href="' + href(course, lec.id + "/cram") + '">Cram</a>' : '<a class="btn small ghost" href="#/' + course.id + "/learn/" + lec.id + '">Learn it first</a>') + "</td></tr>";
       }).join("") + "</table>" +
       '<details class="anki-settings"><summary>Settings</summary><label>New cards per day <input type="number" id="ak-npd" min="1" max="999" value="' + st.newPerDay + '"></label> <span class="muted">(' + st.day.newSeen + " new seen today)</span><br>" +
-      '<label><input type="checkbox" id="ak-all"' + (st.unlockAll ? " checked" : "") + "> Unlock every deck now, even before Learn is done</label><br>" +
       '<button class="btn small ghost" id="ak-reset">Reset all Anki progress</button></details>' +
       '<p class="muted keys">Keys: <kbd>Space</kbd> flip · <kbd>1</kbd> Again · <kbd>2</kbd> Hard · <kbd>3</kbd> Good · <kbd>4</kbd> Easy</p>';
     document.getElementById("ak-npd").onchange = function () { var v = load(course.id); v.newPerDay = Math.max(1, parseInt(this.value, 10) || 40); save(course.id, v); renderHome(el, course); };
-    document.getElementById("ak-all").onchange = function () { var v = load(course.id); v.unlockAll = this.checked; save(course.id, v); renderHome(el, course); };
     document.getElementById("ak-reset").onclick = function () { if (window.confirm("Erase every Anki rating for " + course.short + "?")) { localStorage.removeItem(key(course.id)); renderHome(el, course); } };
   }
 
@@ -99,7 +97,7 @@
   function renderReview(el, course, deck, cram) {
     var st = load(course.id), all = cardsOf(course, st).filter(function (c) { return c.open && (deck === "all" || c.lec.id === deck); });
     var lec = course.lectures.filter(function (l) { return l.id === deck; })[0];
-    var title = deck === "all" ? "All unlocked decks" : "Lecture " + lec.n;
+    var title = deck === "all" ? "All decks" : "Lecture " + lec.n;
     sess = { el: el, course: course, deck: deck, cram: cram, title: title, shown: false, cur: null, done: 0, again: 0 };
     if (cram) { sess.queue = shuffle(all); }
     else {

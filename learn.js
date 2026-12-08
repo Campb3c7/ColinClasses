@@ -1,7 +1,6 @@
 /* Learn: lecture by lecture, each lecture in three tiers, each tier in small chunks.
    A chunk = story pages (one idea per page, a figure on every page, optional step-by-step worked solutions)
    → a Remember list → its questions (misses come back once at the end; every answer has a one-line why).
-   Finishing every chunk of a tier unlocks that tier's Anki cards (anki.js reads Learn.tierDone).
    Progress: localStorage "colin:<course>:learn" = { read: {chunkKey:1}, done: {chunkKey:{right,total}}, q: {qid:{right,tries}} }. */
 (function () {
   "use strict";
@@ -56,8 +55,8 @@
   function renderList(el, course) {
     var p = load(course.id), next = nextChunk(course, p);
     el.innerHTML = crumbs(course) +
-      '<header class="page-head"><p class="eyebrow">' + esc(course.title) + '</p><h1>Learn</h1><p class="lead">Lecture by lecture. Each lecture has three tiers: <b>Must know</b>, <b>Important</b>, <b>Into the weeds</b>. Each tier is a few short chunks: read the pages, then answer the questions. Finishing a tier unlocks its Anki cards.</p></header>' +
-      (next ? '<a class="big-action" href="' + href(course, [next.lec.id, next.tier, next.id]) + '">▶ Continue: Lecture ' + next.lec.n + " · " + tierOf(next.tier).name + " · " + esc(next.title) + "</a>" : '<p class="all-done">✓ Every chunk done. Anki is fully unlocked.</p>') +
+      '<header class="page-head"><p class="eyebrow">' + esc(course.title) + '</p><h1>Learn</h1><p class="lead">Lecture by lecture. Each lecture has three tiers: <b>Must know</b>, <b>Important</b>, <b>Into the weeds</b>. Each tier is a few short chunks: read the pages, then answer the questions.</p></header>' +
+      (next ? '<a class="big-action" href="' + href(course, [next.lec.id, next.tier, next.id]) + '">▶ Continue: Lecture ' + next.lec.n + " · " + tierOf(next.tier).name + " · " + esc(next.title) + "</a>" : '<p class="all-done">✓ Every chunk done.</p>') +
       '<div class="lec-list">' + course.lectures.map(function (lec) {
         return '<a class="lec-card' + (lectureDone(course, lec, p) ? " done" : "") + '" href="' + href(course, [lec.id]) + '"><div class="lec-n">Lecture ' + lec.n + "</div><h3>" + esc(lec.title) + "</h3><p>" + esc(lec.blurb || "") + '</p><div class="tier-pills">' +
           C.tiers.map(function (t) {
@@ -77,7 +76,7 @@
       C.tiers.map(function (t) {
         var tier = lec.tiers[t.id], done = tierDone(course, lec, t.id, p);
         return '<section class="tier-box ' + t.id + (done ? " done" : "") + '"><div class="tier-head"><div><span class="tier-tag">' + t.name + "</span><h2>" + t.title + "</h2><p>" + t.blurb + '</p></div>' +
-          (tier.cards.length ? '<div class="tier-anki">' + (done ? "🔓 " + tier.cards.length + " Anki cards unlocked" : "🔒 " + tier.cards.length + " Anki cards unlock when this tier is done") + "</div>" : "") + "</div>" +
+          (tier.cards.length ? '<div class="tier-anki">' + ("🗂️ " + tier.cards.length + " Anki cards") + "</div>" : "") + "</div>" +
           (tier.skip && !tier.chunks.length ? '<p class="tier-skip">' + tier.skip + "</p>" : "") +
           '<ol class="chunk-list">' + tier.chunks.map(function (ch) {
             var d = p.done[ch.key];
@@ -182,7 +181,7 @@
         var tierWasDone = tierDone(course, ch.lec, ch.tier, p);
         p.done[ch.key] = { right: q.right, total: total }; p.read[ch.key] = 1; save(course.id, p);
         var tierNow = tierDone(course, ch.lec, ch.tier, p), cards = ch.lec.tiers[ch.tier].cards.length;
-        if (!tierWasDone && tierNow && cards) msg = '<div class="unlock">🔓 ' + tierOf(ch.tier).name + " of Lecture " + ch.lec.n + " done: <b>" + cards + ' Anki cards unlocked.</b> <a href="#/' + course.id + '/anki">Go to Anki</a></div>';
+        if (!tierWasDone && tierNow && cards) msg = '<div class="unlock">✓ ' + tierOf(ch.tier).name + " of Lecture " + ch.lec.n + " done: <b>" + cards + ' Anki cards for this tier.</b> <a href="#/' + course.id + '/anki">Go to Anki</a></div>';
         var nx = nextChunk(course, p, ch) || nextChunk(course, p);
       }
       el.innerHTML = crumbs(course, ch ? ch.lec : opt.lec, ch ? ch.tier : null, ch) + '<div class="lesson"><h2>' + (ch ? "Chunk done" : "Done") + '</h2><p class="score">' + q.right + " / " + total + " right on the first try</p>" + msg +

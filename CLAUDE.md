@@ -8,8 +8,8 @@ Deployed from `main` by `.github/workflows/pages.yml` to https://campb3c7.github
 - `learn.js` Learn engine: lecture → three tiers (t1 Must know, t2 Important, t3 Into the weeds) → chunks.
   A chunk = story pages (one idea per page, a figure on each, optional `steps` = worked solution revealed step by step)
   → Remember list → its questions (misses come back once). Progress `colin:<course>:learn`.
-- `anki.js` light SM-2 spaced repetition (Again/Hard/Good/Easy, plus Cram). A tier's cards unlock when every chunk of
-  that tier is done in Learn. Progress `colin:<course>:anki`.
+- `anki.js` light SM-2 spaced repetition (Again/Hard/Good/Easy, plus Cram). Every deck is always open (no Learn
+  requirement, Anna 2026-12-08). Progress `colin:<course>:anki`.
 - `figs.js` figure kit (list of types at the top): grid, plot, bars, flow, tiles, vs, `bin` (binary pixel pictures for
   morphology: `#` fg, `.` bg, `+` added, `x` removed, `*` highlight, `0` must-be-0, `?` don't care, `origin`), `swatch`
   (color chips), img (synthetic image + ops like `median:3`, `ghpf:10`, `wiener:0.01`, `open:3`, `grad`, `logzc:2:0.1`,

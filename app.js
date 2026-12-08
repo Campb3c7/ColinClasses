@@ -33,7 +33,7 @@
     var l = window.Learn.summary(c), a = window.Anki.summary(c);
     app.innerHTML = '<nav class="crumbs"><a href="#/">Home</a><i>›</i><span>' + c.short + '</span></nav><header class="page-head"><p class="eyebrow">' + c.short + "</p><h1>" + esc(c.title) + '</h1><p class="lead">' + esc(c.blurb) + "</p></header>" +
       '<div class="class-grid two"><a class="mode-card learn" href="#/' + c.id + '/learn"><span class="mode-icon">📖</span><h2>Learn</h2><p>Lecture by lecture, in three tiers: must know → important → into the weeds. Pictures and worked problems, then questions.</p><span class="class-prog">' + l.done + " / " + l.total + " chunks done" + (l.next ? " · next: Lecture " + l.next.lec.n + ", " + esc(l.next.title) : "") + "</span></a>" +
-      '<a class="mode-card anki" href="#/' + c.id + '/anki"><span class="mode-icon">🗂️</span><h2>Anki</h2><p>Spaced-repetition flashcards. Each tier you finish in Learn unlocks its cards.</p><span class="class-prog">' + a.open + " / " + a.total + " cards unlocked · " + (a.due + a.learn) + " due · " + a.new + " new</span></a></div>";
+      '<a class="mode-card anki" href="#/' + c.id + '/anki"><span class="mode-icon">🗂️</span><h2>Anki</h2><p>Spaced-repetition flashcards for every lecture, open any time.</p><span class="class-prog">' + a.total + " cards · " + (a.due + a.learn) + " due · " + a.new + " new</span></a></div>";
   }
   function route() {
     var parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
