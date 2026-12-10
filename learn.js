@@ -104,6 +104,7 @@
       '<div class="lesson"><div class="lesson-top"><span class="tier-tag ' + ch.tier + '">' + tierOf(ch.tier).name + " · " + tierOf(ch.tier).title + '</span><div class="dots">' + dots + "</div></div>" +
       (s.page === 0 && ch.goal ? '<p class="goal"><b>Goal:</b> ' + ch.goal + "</p>" : "") +
       "<h2>" + pg.title + "</h2>" + (pg.fig ? Fig.render(pg.fig) : "") + '<div class="prose">' + (pg.html || "") + "</div>" +
+      (pg.words ? '<div class="words"><b>In plain words</b>' + pg.words + "</div>" : "") +
       (pg.steps ? '<div class="worked"><div class="worked-h">Worked solution</div>' + pg.steps.map(function (st, i) { return '<div class="wstep" data-i="' + i + '"' + (i ? " hidden" : "") + '><span class="wn">' + (i + 1) + "</span><div>" + st + "</div></div>"; }).join("") +
         (pg.steps.length > 1 ? '<button class="btn small" id="wnext">Show step 2 of ' + pg.steps.length + '</button> <button class="link" id="wall">show all</button>' : "") + "</div>" : "") +
       '<div class="nav-row"><button class="btn ghost" id="pg-back"' + (s.page === 0 ? " disabled" : "") + '>← Back</button><span class="pg-n">' + (s.page + 1) + " / " + n + '</span><button class="btn primary" id="pg-next">' + (s.page === n - 1 ? "Wrap up →" : "Next →") + "</button></div></div>";

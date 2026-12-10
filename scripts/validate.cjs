@@ -60,7 +60,7 @@ for (const course of C.list) {
           if (!p.title) err(w + " page " + i + ": no title");
           if (!p.fig) warn(w + " page " + i + ": no figure");
           checkFig(p.fig, w + " page " + i);
-          checkMath(p.html, w + " page " + i); checkMath(p.title, w + " page " + i + " title");
+          checkMath(p.html, w + " page " + i); checkMath(p.words, w + " page " + i + " words"); checkMath(p.title, w + " page " + i + " title");
           (p.steps || []).forEach((s, j) => checkMath(s, w + " page " + i + " step " + j));
         });
         (ch.remember || []).forEach((r, i) => checkMath(r, w + " remember " + i));
