@@ -144,6 +144,9 @@ kbd { font: 600 .72em/1 ui-monospace, "SF Mono", Menlo, monospace; border: 1px s
 .trap { background: var(--red-soft); border-color: var(--red-line); }
 .note { background: var(--gold-soft); border-color: var(--gold-line); }
 .key > b:first-child, .trap > b:first-child, .note > b:first-child { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 2px; }
+.words { border-radius: 12px; padding: 12px 16px; margin: 1em 0; border: 1px solid rgba(255,167,107,.45); background: var(--orange-soft); color: var(--ink); line-height: 1.7; }
+.words > b:first-child { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 4px; color: var(--orange); }
+.words p { margin: .5em 0; }
 .key > b:first-child { color: var(--blue); } .trap > b:first-child { color: var(--red); } .note > b:first-child { color: var(--gold); }
 .formula { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; margin: .8em 0; overflow-x: auto; color: var(--ink); }
 .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 10px; }
