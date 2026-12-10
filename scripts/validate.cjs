@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const files = [...html.matchAll(/<script src="(data\/[^"]+)"/g)].map((m) => m[1]);
+const files = [...html.matchAll(/<script src="(data\/[^"?]+)/g)].map((m) => m[1]);
 const ctx = { window: {}, console };
 ctx.window.window = ctx.window; vm.createContext(ctx);
 vm.runInContext("var window = this.window;", ctx);

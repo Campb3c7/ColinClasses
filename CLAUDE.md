@@ -4,7 +4,7 @@ Static GitHub Pages study site (no build step, no framework). Home → class (DI
 Deployed from `main` by `.github/workflows/pages.yml` to https://campb3c7.github.io/ColinClasses/.
 
 ## Files
-- `index.html` shell; `styles.css`; `app.js` hash router (`#/dip`, `#/dip/learn/l3/t1/<chunk>`, `#/dip/anki/l3[/cram]`).
+- `index.html` shell (local scripts/CSS carry `?v=<date>`: bump it when content changes so browsers don't show stale pages); `styles.css`; `app.js` hash router (`#/dip`, `#/dip/learn/l3/t1/<chunk>`, `#/dip/anki/l3[/cram]`).
 - `learn.js` Learn engine: lecture → three tiers (t1 Must know, t2 Important, t3 Into the weeds) → chunks.
   A chunk = story pages (one idea per page, a figure on each, optional `steps` = worked solution revealed step by step)
   → Remember list → its questions (misses come back once). Progress `colin:<course>:learn`.
