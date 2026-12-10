@@ -58,11 +58,11 @@
         d += (pen ? "L" : "M") + X(x).toFixed(1) + " " + Y(yc).toFixed(1) + " "; pen = true; last = [x, yc];
       }
       if (fn.area) g += '<path d="' + d + "L" + X(b) + " " + Y(Math.max(y0, 0)) + " L" + X(a) + " " + Y(Math.max(y0, 0)) + ' Z" fill="' + col + '" opacity="0.13"/>';
-      g += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (fn.width || 2.4) + '"' + (fn.dash ? ' stroke-dasharray="6 5"' : "") + "/>";
+      if (!fn.noline) g += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (fn.width || 2.4) + '"' + (fn.dash ? ' stroke-dasharray="6 5"' : "") + "/>";
       if (fn.stem) for (var q = Math.ceil(a); q <= b; q += 1) { var yy = fn.f(q); g += '<line x1="' + X(q) + '" x2="' + X(q) + '" y1="' + Y(0) + '" y2="' + Y(yy) + '" stroke="' + col + '" stroke-width="2"/><circle cx="' + X(q) + '" cy="' + Y(yy) + '" r="3.5" fill="' + col + '"/>'; }
       if (fn.label && last) { var lx = fn.lx != null ? fn.lx : last[0], ly = fn.lx != null ? fn.f(fn.lx) : last[1]; g += '<text x="' + Math.min(W - mr - 2, X(lx) + 4) + '" y="' + (Y(ly) - 6) + '" class="fg-flab" fill="' + col + '" text-anchor="' + (X(lx) > W - 90 ? "end" : "start") + '">' + fn.label + "</text>"; }
     });
-    (s.pts || []).forEach(function (p) { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" class="fg-pt"/>' + (p[2] ? '<text x="' + (X(p[0]) + 6) + '" y="' + (Y(p[1]) - 6) + '" class="fg-note">' + p[2] + "</text>" : ""); });
+    (s.pts || []).forEach(function (p) { g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="' + (p[4] || 4) + '" class="fg-pt"' + (p[3] ? ' style="fill:' + p[3] + '"' : "") + '/>' + (p[2] ? '<text x="' + (X(p[0]) + 6) + '" y="' + (Y(p[1]) - 6) + '" class="fg-note">' + p[2] + "</text>" : ""); });
     if (s.xl) g += '<text x="' + (W - mr) + '" y="' + (H - 4) + '" class="fg-axl" text-anchor="end">' + s.xl + "</text>";
     if (s.yl) g += '<text x="' + (ml + 4) + '" y="' + (mt + 12) + '" class="fg-axl">' + s.yl + "</text>";
     return g + "</svg>";
@@ -467,7 +467,7 @@
 
   /* ---------------- public ---------------- */
   var TYPES = { grid: grid, grids: grids, bin: bin, swatch: swatch, plot: plot, bars: bars, flow: flow, tiles: tiles, vs: vs, img: img, gamma: gammaFig, alias: aliasFig, lpf: lpfFig, histeq: histeqFig, nbhd: nbhdFig, dft: dftFig, conv: convFig, venn: venn, chain: chain,
-    html: function (s) { return s.html; }, multi: function (s) { return s.figs.map(render).join(""); } };
+    html: function (s) { return s.html; }, multi: function (s) { return s.row ? '<div class="fg-row2">' + s.figs.map(render).join("") + "</div>" : s.figs.map(render).join(""); } };
   function render(s) {
     if (!s) return "";
     var f = TYPES[s.type];
