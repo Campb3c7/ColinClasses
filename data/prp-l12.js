@@ -49,7 +49,8 @@
               TF(R`Every WSS process is ergodic.`, false, R`\(X(t) = A\) is WSS but its time average is \(A\), not 0.`),
               Q(R`\(X(t) = A\), \(E A = 0\). The time average of one realization is…`, R`\(A\)`, [R`\(0\)`, R`\(E(A^2)\)`, R`\(A/2T\)`], R`A constant averages to itself.`),
               TF(R`Time averages only make sense as estimates of the mean if \(m_X(t)\) is constant.`, true, R`A time-varying mean has no single value to converge to.`),
-              Q(R`An ergodic process is one where…`, "the time average converges to the ensemble average", ["the ensemble average is 0", "all samples are independent", "the autocorrelation is periodic"], R`Definition.`)
+              Q(R`An ergodic process is one where…`, "the time average converges to the ensemble average", ["the ensemble average is 0", "all samples are independent", "the autocorrelation is periodic"], R`Definition.`),
+              TF(R`Every WSS process is ergodic in the mean.`, false, R`\(X(t) = A\) is WSS but its time average is \(A\), not \(E(A)\). Its memory never fades.`)
             ] },
 
           { id: "meanergodic", title: "Mean ergodicity", goal: "The time average is unbiased; ergodic iff its variance → 0.",
@@ -87,7 +88,8 @@
               TF(R`If \(C_X(\tau) \to 0\) as \(\tau \to \infty\), the WSS process is mean ergodic.`, true, R`Sufficient condition (b).`),
               Q(R`\(C_X(\tau) = e^{-|\tau|}\). Mean ergodic?`, "Yes", ["No", "Only if Gaussian", "Can't tell"], R`Integrable and → 0.`),
               Q(R`\(C_X(\tau) = 4\) for all \(\tau\). Mean ergodic?`, "No", ["Yes", "Only if m = 0", "Only for large T"], R`\(\frac1T\int_0^T4\,d\tau = 4 \not\to 0\).`),
-              Q(R`\(R_X(\tau) = 9 + 2e^{-|\tau|}\). Is \(X\) mean ergodic?`, "Yes: R_X → m² = 9", ["No: R_X doesn't go to 0", "No: C_X(0) ≠ 0", "Only if X is Gaussian"], R`\(C_X(\tau) = 2e^{-|\tau|} \to 0\).`)
+              Q(R`\(R_X(\tau) = 9 + 2e^{-|\tau|}\). Is \(X\) mean ergodic?`, "Yes: R_X → m² = 9", ["No: R_X doesn't go to 0", "No: C_X(0) ≠ 0", "Only if X is Gaussian"], R`\(C_X(\tau) = 2e^{-|\tau|} \to 0\).`),
+              Q(R`In plain words, a WSS process is mean ergodic when…`, "samples far apart in time become (on average) uncorrelated", ["its mean is zero", "it is Gaussian", "its variance grows with time"], R`Fading memory means a long recording holds many effectively fresh samples.`)
             ] }
         ],
         cards: [

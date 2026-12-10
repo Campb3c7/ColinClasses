@@ -106,7 +106,8 @@
               Q(R`The stationary PMF satisfies…`, R`\(\boldsymbol\pi = \boldsymbol\pi P\) and \(\sum\pi_i = 1\)`, [R`\(\boldsymbol\pi = P\boldsymbol\pi\)`, R`\(\boldsymbol\pi P = \mathbf 0\)`, R`\(\boldsymbol\pi = P^T\) row 1`], R`Row vector on the left.`),
               Q(R`Two-state chain, \(p_{01} = 0.2\), \(p_{10} = 0.3\). \(\pi_0 = ?\)`, "0.6", ["0.4", "0.2", "0.5"], R`\(b/(a + b) = 0.3/0.5\).`),
               TF(R`\(\boldsymbol\pi = \boldsymbol\pi P\) alone (without \(\sum\pi_i = 1\)) determines \(\boldsymbol\pi\) uniquely.`, false, R`Any multiple also works; normalization fixes it.`),
-              Q(R`\(P = \begin{bmatrix}0 & 1\\ 1 & 0\end{bmatrix}\). The stationary PMF is…`, R`\([1/2\ \ 1/2]\)`, [R`\([1\ \ 0]\)`, R`\([0\ \ 1]\)`, R`it doesn't exist`], R`\(\pi_0 = \pi_1\). (But \(\mathbf p(n)\) oscillates: the chain is periodic.)`)
+              Q(R`\(P = \begin{bmatrix}0 & 1\\ 1 & 0\end{bmatrix}\). The stationary PMF is…`, R`\([1/2\ \ 1/2]\)`, [R`\([1\ \ 0]\)`, R`\([0\ \ 1]\)`, R`it doesn't exist`], R`\(\pi_0 = \pi_1\). (But \(\mathbf p(n)\) oscillates: the chain is periodic.)`),
+              TF(R`Once a Markov chain reaches steady state, it stops changing state.`, false, R`It keeps jumping; only the probabilities of being in each state stop changing.`)
             ] }
         ],
         cards: [
@@ -208,7 +209,8 @@
               TF(R`For an ergodic chain, every row of \(P^n\) tends to \(\boldsymbol\pi\).`, true, R`\(\lim p_{ij}(n) = \pi_j\) for all \(i\).`),
               Q(R`The symmetric random walk (\(p = 0.5\)) on the integers is…`, "null recurrent", ["positive recurrent", "transient", "periodic with period 1"], R`Returns surely, but \(E(T_i) = \infty\). (It has period 2, too.)`),
               TF(R`For an irreducible, aperiodic, null recurrent chain, \(\lim_{n\to\infty}p_{ij}(n) = 0\) for all \(i, j\).`, true, R`No steady-state PMF.`),
-              TF(R`A chain with two separate closed recurrent classes has a unique stationary PMF.`, false, R`Long-term behavior depends on which class it enters.`)
+              TF(R`A chain with two separate closed recurrent classes has a unique stationary PMF.`, false, R`Long-term behavior depends on which class it enters.`),
+              Q(R`For an ergodic Markov chain, \(\pi_j\) is NOT…`, "dependent on the initial state", ["the long-run fraction of time in \\(j\\)", "the limit of \\(p_{ij}(n)\\)", "a solution of \\(\\boldsymbol\\pi = \\boldsymbol\\pi P\\)"], R`The whole point: the start is forgotten.`)
             ] }
         ],
         cards: [

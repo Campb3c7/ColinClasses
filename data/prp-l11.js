@@ -47,7 +47,8 @@
               TF(R`The integral of a Gaussian process is a Gaussian process.`, true, R`Linear operation.`),
               Q(R`What fully specifies a Gaussian random process?`, R`its mean function and covariance function`, [R`its mean function only`, R`its first-order PDF`, R`its variance at each time`], R`All joint PDFs come from \(m_X\) and \(C_X\).`),
               Q(R`In the joint PDF of \(X(t_1), \dots, X(t_k)\), \(K_{ij} = \)…`, R`\(C_X(t_i, t_j)\)`, [R`\(R_X(t_i, t_j)\)`, R`\(m_X(t_i)m_X(t_j)\)`, R`\(\delta_{ij}\)`], R`Covariance matrix of the samples.`),
-              TF(R`For a general (non-Gaussian) process, WSS implies stationary.`, false, R`Only for Gaussian processes.`)
+              TF(R`For a general (non-Gaussian) process, WSS implies stationary.`, false, R`Only for Gaussian processes.`),
+              TF(R`A stationary process has sample paths that stay constant over time.`, false, R`The waveform still fluctuates; what doesn't change with time are its probabilities (the rules generating it).`)
             ] },
 
           { id: "iidsum", title: "iid processes and sum processes", goal: "C = σ²δ for iid; C_s(n,k) = min(n,k)σ² for the sum.",
@@ -99,7 +100,8 @@
               TF(R`The Poisson process is WSS.`, false, R`Its mean \(\lambda t\) grows with time.`),
               TF(R`The Poisson process has independent and stationary increments.`, true, R`Inherited from the Bernoulli trials.`),
               Q(R`The two assumptions on each small interval are…`, R`at most one event, and intervals independent`, [R`exactly one event, and intervals equally likely`, R`Gaussian counts, and zero mean`, R`events at regular spacing`], R`They make each interval an independent Bernoulli trial.`),
-              Q(R`\(\mathrm{Var}(N(t))\) for a Poisson process:`, R`\(\lambda t\)`, [R`\((\lambda t)^2\)`, R`\(\sqrt{\lambda t}\)`, R`\(\lambda\)`], R`Poisson: variance = mean.`)
+              Q(R`\(\mathrm{Var}(N(t))\) for a Poisson process:`, R`\(\lambda t\)`, [R`\((\lambda t)^2\)`, R`\(\sqrt{\lambda t}\)`, R`\(\lambda\)`], R`Poisson: variance = mean.`),
+              TF(R`The Poisson process \(N(t)\) is a stationary process.`, false, R`Its mean \(\lambda t\) grows with time. Its increments are stationary; the process is not.`)
             ] },
 
           { id: "arrivals", title: "Inter-arrival times and random arrivals", goal: "Exponential gaps, Erlang n-th arrival, uniform arrival times.",

@@ -87,7 +87,8 @@
               Q(R`The global balance equation for state \(j\) says…`, "rate of probability flow out of j = rate of probability flow into j", ["p_j = 1/ν_j", "Σ_i γ_ij = 0", "the chain is reversible"], R`Equilibrium.`),
               TF(R`At steady state, \(\sum_i\gamma_{ij}p_i = 0\) for every \(j\).`, true, R`\(dp_j/dt = 0\).`),
               Q(R`Two states, rate \(0 \to 1\) is 2, rate \(1 \to 0\) is 3. Steady-state \(p_0 = ?\)`, "3/5", ["2/5", "2/3", "1/2"], R`GBE: \(2p_0 = 3p_1\), \(p_0 + p_1 = 1\).`),
-              TF(R`If the chain starts in its steady-state PMF, it is a stationary process.`, true, R`\(p_i(t) = p_i\ \forall t\).`)
+              TF(R`If the chain starts in its steady-state PMF, it is a stationary process.`, true, R`\(p_i(t) = p_i\ \forall t\).`),
+              TF(R`Global balance means: for each state, the rate of probability flowing out equals the rate flowing in.`, true, R`That is why the probabilities stay constant even though the chain keeps jumping.`)
             ] },
 
           { id: "mm1", title: "The M/M/1 queue", goal: "p_j = ρʲ(1 − ρ), steady state only if λ < μ.",
@@ -164,7 +165,8 @@
               TF(R`In the embedded chain, \(q_{ii} = 0\).`, true, R`It records jumps; a jump always changes state.`),
               Q(R`Embedded chain \(\pi = [1/2, 1/2]\), \(\nu_0 = 1\), \(\nu_1 = 3\). Fraction of time in state 0?`, "3/4", ["1/2", "1/4", "1/3"], R`\(\frac{1/2}{1/2 + 1/6} = 3/4\).`),
               Q(R`Theorem 3: \(p_j \propto\)…`, R`\(\pi_j/\nu_j\)`, [R`\(\pi_j\nu_j\)`, R`\(\pi_j\)`, R`\(1/\nu_j\)`], R`Visits × mean time per visit.`),
-              Q(R`Step 2 of simulating a CTMC is…`, R`draw the occupancy time \(T_i\) ~ exponential(\(\nu_i\))`, [R`draw \(T_i\) uniform on \([0, 1/\nu_i]\)`, R`draw the next state from \(P(t)\)`, R`solve the GBE`], R`Then pick the next state from \(Q\).`)
+              Q(R`Step 2 of simulating a CTMC is…`, R`draw the occupancy time \(T_i\) ~ exponential(\(\nu_i\))`, [R`draw \(T_i\) uniform on \([0, 1/\nu_i]\)`, R`draw the next state from \(P(t)\)`, R`solve the GBE`], R`Then pick the next state from \(Q\).`),
+              Q(R`Embedded-chain \(\pi_j\) vs continuous-time \(p_j\):`, R`\(\pi_j\) = fraction of visits, \(p_j\) = fraction of time`, [R`\(\pi_j\) = fraction of time, \(p_j\) = fraction of visits`, R`they are always equal`, R`\(p_j = \pi_j\nu_j\) exactly`], R`Weight each visit by its mean length \(1/\nu_j\) and normalize.`)
             ] }
         ],
         cards: [
