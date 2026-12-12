@@ -9,7 +9,9 @@ Deployed from `main` by `.github/workflows/pages.yml` to https://campb3c7.github
   A chunk = story pages (one idea per page, a figure on each, optional `steps` = worked solution revealed step by step)
   → Remember list → its questions (misses come back once). Progress `colin:<course>:learn`.
 - `anki.js` light SM-2 spaced repetition (Again/Hard/Good/Easy, plus Cram). Every deck is always open (no Learn
-  requirement, Anna 2026-12-08). Progress `colin:<course>:anki`.
+  requirement, Anna 2026-12-08). Settings: new cards per day and new card order (course order, or "Tier 1 first":
+  every lecture's t1, then t2, then t3; Anna 2026-12-10), saved as `newOrder`. Lecture checkboxes on the deck list limit
+  "Study all" to the ticked lectures (`pick`, none = all; Anna 2026-12-10). Progress `colin:<course>:anki`.
 - `figs.js` figure kit (list of types at the top): grid, plot, bars, flow, tiles, vs, `bin` (binary pixel pictures for
   morphology: `#` fg, `.` bg, `+` added, `x` removed, `*` highlight, `0` must-be-0, `?` don't care, `origin`), `swatch`
   (color chips), img (synthetic image + ops like `median:3`, `ghpf:10`, `wiener:0.01`, `open:3`, `grad`, `logzc:2:0.1`,

@@ -187,12 +187,15 @@ kbd { font: 600 .72em/1 ui-monospace, "SF Mono", Menlo, monospace; border: 1px s
 .decks td:nth-child(n+2):nth-child(-n+4) { font-weight: 700; text-align: center; }
 .decks tr.locked td { color: var(--faint); }
 .decks td:last-child { white-space: nowrap; }
+.ak-pick-row { cursor: pointer; }
+.ak-pick { accent-color: var(--accent, #4f7cff); margin: 0 4px 0 0; vertical-align: -2px; width: 16px; height: 16px; }
 .locks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
 .lock { font-size: .72rem; border-radius: 99px; padding: 1px 8px; background: var(--raise); color: var(--muted); }
 .lock.on { background: var(--green-soft); color: var(--green); }
 .c-new { color: var(--blue); } .c-learn { color: var(--red); } .c-due { color: var(--green); }
 .anki-settings { margin-top: 20px; font-size: .9rem; color: var(--ink-2); }
-.anki-settings input[type=number] { width: 70px; font: inherit; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: 3px 6px; }
+.anki-settings input[type=number] { width: 70px; }
+.anki-settings input[type=number], .anki-settings select { max-width: 100%; font: inherit; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: 3px 6px; }
 .anki-settings label { display: inline-block; margin: 6px 0; }
 .keys { font-size: .82rem; margin-top: 16px; }
 .anki-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 28px; min-height: 270px; box-shadow: var(--shadow); }
